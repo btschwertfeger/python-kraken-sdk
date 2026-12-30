@@ -133,7 +133,7 @@ class TestFuturesTrade:
 
             # try:
             #     # does not work,  400 response "invalid order type"
-            #     # but it is documented here: https://docs.futures.kraken.com/#http-api-trading-v3-api-order-management-send-order
+            #     # but it is documented here: https://docs.kraken.com/api-reference/order-management/send-order
             #     # Kraken needs to fix this
             #     futures_demo_trade.create_order(
             #         orderType="trailing_stop",

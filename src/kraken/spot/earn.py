@@ -79,7 +79,7 @@ class Earn(SpotClient):
 
         Requires the ``Earn Funds`` API key permission
 
-        - https://docs.kraken.com/api/docs/rest-api/allocate-strategy
+        - https://docs.kraken.com/api-reference/earn/allocate-earn-funds
 
         :param amount: The amount to allocate
         :type amount: str | float
@@ -121,7 +121,7 @@ class Earn(SpotClient):
 
         Requires the ``Earn Funds`` API key permission
 
-        - https://docs.kraken.com/api/docs/rest-api/deallocate-strategy
+        - https://docs.kraken.com/api-reference/earn/deallocate-earn-funds
 
         :param amount: The amount to deallocate
         :type amount: str | float
@@ -162,7 +162,7 @@ class Earn(SpotClient):
 
         Requires the ``Earn Funds`` or ``Query Funds`` API key permission.
 
-        - https://docs.kraken.com/api/docs/rest-api/get-allocate-strategy-status
+        - https://docs.kraken.com/api-reference/earn/get-allocation-status
 
         :param strategy_id: Identifier of th chosen earn strategy (see
             :func:`kraken.spot.Earn.list_earn_strategies`)
@@ -199,7 +199,7 @@ class Earn(SpotClient):
 
         Requires the ``Earn Funds`` or ``Query Funds`` API key permission.
 
-        - https://docs.kraken.com/api/docs/rest-api/get-deallocate-strategy-status
+        - https://docs.kraken.com/api-reference/earn/get-deallocation-status
 
         :param strategy_id: Identifier of th chosen earn strategy (see
             :func:`kraken.spot.Earn.list_earn_strategies`)
@@ -240,7 +240,7 @@ class Earn(SpotClient):
 
         Requires an API key but no special permission set.
 
-        - https://docs.kraken.com/api/docs/rest-api/list-strategies
+        - https://docs.kraken.com/api-reference/earn/list-earn-strategies
 
         (March 9, 2024): The endpoint is not fully implemented on the side of
         Kraken. Some errors may happen.
@@ -341,7 +341,7 @@ class Earn(SpotClient):
 
         Requires the ``Query Funds`` API key permission.
 
-        - https://docs.kraken.com/api/docs/rest-api/list-allocations
+        - https://docs.kraken.com/api-reference/earn/list-earn-allocations
 
         (March 9, 2024): The endpoint is not fully implemented on the side of
         Kraken. Some errors may happen.

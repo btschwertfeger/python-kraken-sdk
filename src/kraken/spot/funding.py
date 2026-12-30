@@ -110,7 +110,7 @@ class Funding(SpotClient):
 
         Get the available deposit methods for a specific asset.
 
-        - https://docs.kraken.com/api/docs/rest-api/get-deposit-methods
+        - https://docs.kraken.com/api-reference/funding/get-deposit-methods
 
         :param asset: Asset being deposited
         :type asset: str
@@ -240,7 +240,7 @@ class Funding(SpotClient):
 
         Requires the ``Query funds`` and ``Deposit funds`` API key permissions.
 
-        - https://docs.kraken.com/api/docs/rest-api/get-status-recent-deposits
+        - https://docs.kraken.com/api-reference/funding/get-status-of-recent-deposits
 
         :param asset: Filter by asset
         :type asset: str, optional
@@ -458,7 +458,7 @@ class Funding(SpotClient):
 
         Requires the ``Query funds`` and ``Withdraw funds`` API key permissions.
 
-        - https://docs.kraken.com/api/docs/rest-api/get-withdrawal-information
+        - https://docs.kraken.com/api-reference/funding/get-withdrawal-information
 
         :param asset: Asset to withdraw
         :type asset: str
@@ -524,7 +524,7 @@ class Funding(SpotClient):
 
         Requires the ``Withdraw funds`` API key permissions.
 
-        - https://docs.kraken.com/api/docs/rest-api/withdraw-funds
+        - https://docs.kraken.com/api-reference/funding/withdraw-funds
 
         :param asset: Asset to withdraw
         :type asset: str
@@ -590,7 +590,7 @@ class Funding(SpotClient):
         Get information about the recent withdraw status, including withdraws of
         the past 90 days but at max 500 results.
 
-        - https://docs.kraken.com/api/docs/rest-api/get-status-recent-withdrawals
+        - https://docs.kraken.com/api-reference/funding/get-status-of-recent-withdrawals
 
         :param asset: Filter withdraws by asset (default: ``None``)
         :type asset: str, optional
@@ -673,7 +673,7 @@ class Funding(SpotClient):
 
         Requires the ``Withdraw funds`` API key permissions.
 
-        - https://docs.kraken.com/api/docs/rest-api/cancel-withdrawal
+        - https://docs.kraken.com/api-reference/funding/request-withdrawal-cancellation
 
         :param asset: Asset of the pending withdraw
         :type asset: str
@@ -726,7 +726,7 @@ class Funding(SpotClient):
 
         Requires the ``Withdraw funds`` API key permissions.
 
-        - https://docs.kraken.com/api/docs/rest-api/wallet-transfer
+        - https://docs.kraken.com/api-reference/funding/request-wallet-transfer
 
         :param asset: Asset to transfer
         :type asset: str

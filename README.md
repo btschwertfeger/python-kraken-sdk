@@ -114,7 +114,7 @@ python3 -m pip install python-kraken-sdk
 ### 2. Register at [Kraken](https://www.kraken.com) and generate API keys
 
 - Spot Trading: https://www.kraken.com/u/security/api
-- Futures Trading: https://futures.kraken.com/trade/settings/api (see _[help](https://docs.futures.kraken.com/#introduction-generate-api-keys)_)
+- Futures Trading: https://futures.kraken.com/trade/settings/api (see _[help](https://docs.kraken.com/exchange/guides/futures/introduction#generate-api-keys)_)
 - Futures Sandbox: no longer available (Kraken retired the demo environment)
 
 ### 3. Start using the provided example scripts
@@ -205,7 +205,7 @@ The Kraken Spot API can be accessed by executing requests to the endpoints
 directly using the `request` method provided by any client. This is demonstrated
 below.
 
-See https://docs.kraken.com/api/docs/guides/global-intro and the
+See https://docs.kraken.com/exchange/guides/overview and the
 [Spot REST OpenAPI specification](https://docs.kraken.com/openapi/spot-rest.yaml)
 for information about the available endpoints and their usage.
 
@@ -275,8 +275,8 @@ version is supported by this SDK.
 
 The official documentation can be found at:
 
-- https://docs.kraken.com/api/docs/guides/global-intro
-- https://docs.kraken.com/websockets-v2
+- https://docs.kraken.com/exchange/guides/overview
+- https://docs.kraken.com/exchange/guides/websockets/introduction
 
 Note that authenticated Spot websocket clients can also un-/subscribe from/to
 public feeds.
@@ -414,7 +414,7 @@ The Kraken Futures API can be accessed by executing requests to the endpoints
 directly using the `request` method provided by any client. This is demonstrated
 below.
 
-See https://docs.kraken.com/api/docs/guides/global-intro and the
+See https://docs.kraken.com/exchange/guides/overview and the
 [Futures REST OpenAPI specification](https://docs.kraken.com/openapi/futures-rest.yaml)
 for information about the available endpoints and their usage.
 
@@ -480,7 +480,7 @@ if __name__ == "__main__":
 Not only REST, also the websocket API for Kraken Futures is available. Examples
 are shown below and demonstrated in `examples/futures_ws_examples.py`.
 
-- https://docs.futures.kraken.com/#websocket-api
+- https://docs.kraken.com/exchange/guides/futures/websockets
 
 Note: Authenticated Futures websocket clients can also un-/subscribe from/to
 public feeds.
@@ -620,8 +620,8 @@ features, since those cannot be reached through a plain `request` call.
 # 🔭 References
 
 - https://python-kraken-sdk.readthedocs.io/en/stable
-- https://docs.kraken.com/api/
-- https://docs.kraken.com/api/docs/guides/global-intro
+- https://docs.kraken.com/
+- https://docs.kraken.com/exchange/guides/overview
 - https://support.kraken.com/hc/en-us/sections/360012894412-Futures-API
 
 ---
