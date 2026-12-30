@@ -87,7 +87,8 @@ Projects using this SDK:
 
 **ONLY tagged releases are available at PyPI**. The content of the master branch
 may not match with the content of the latest release. - Please have a look at
-the release specific READMEs and changelogs.
+the release specific READMEs and the
+`release notes <https://github.com/btschwertfeger/python-kraken-sdk/releases>`_.
 
 It is also recommended to **pin the used version** to avoid unexpected behavior
 on new releases.

@@ -136,7 +136,7 @@ exclude_lines = ["coverage: disable", "if TYPE_CHECKING:"]
 skip_empty = true
 
 [tool.codespell]
-skip = "CHANGELOG.md,examples/market_client_example.ipynb,doc/examples/market_client_example.ipynb"
+skip = "examples/market_client_example.ipynb,doc/examples/market_client_example.ipynb"
 check-filenames = true
 
 # ========= T Y P I N G ========================================================

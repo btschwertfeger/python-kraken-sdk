@@ -21,7 +21,6 @@ prune .venv
 exclude .gitignore
 exclude .pre-commit-config.yaml
 exclude .readthedocs.yaml
-exclude CHANGELOG.md
 exclude CITATION.cff
 exclude MANIFEST.in
 exclude Makefile
