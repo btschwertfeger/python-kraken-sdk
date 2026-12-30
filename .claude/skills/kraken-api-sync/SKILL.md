@@ -106,6 +106,10 @@ deprecated parameter, warn only when the caller passes it. When the SDK has no
 replacement yet, the warning and docstring link Kraken's migration guide and the
 tracking issue, so that the notice can be updated later.
 
+Write no tests for deprecations. A test that a function, class or parameter
+warns, or of what the warning says, only repeats the marker and has to be deleted
+along with it: it is new technical debt.
+
 The SDK removes something only after Kraken removed it, in a major release the
 owner prepares.
 
