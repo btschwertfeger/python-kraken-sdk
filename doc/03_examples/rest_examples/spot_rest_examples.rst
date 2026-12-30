@@ -20,7 +20,7 @@ For questions, feedback, additions, suggestions for improvement or problems
 See https://docs.kraken.com/api/docs/guides/global-intro for information about
 the available endpoints and their usage.
 
-The Spot client provides access to all un-and authenticated endpoints of
+The Spot client provides access to all un- and authenticated endpoints of
 Kraken's Spot API.
 
 .. code-block:: python
@@ -35,7 +35,7 @@ Kraken's Spot API.
 The async Spot client allows for asynchronous access to Kraken's Spot API
 endpoints. Below are two examples demonstrating its usage.
 
-Using SpotAsyncClient without a context manager; In this example, the client is
+Using SpotAsyncClient without a context manager. In this example, the client is
 manually closed after the request is made.
 
 .. code-block:: python
@@ -55,7 +55,7 @@ manually closed after the request is made.
 
    asyncio.run(main())
 
-Using SpotAsyncClient as context manager; This example demonstrates the use of
+Using SpotAsyncClient as context manager. This example demonstrates the use of
 the context manager, which ensures the client is automatically closed after the
 request is completed.
 
@@ -76,7 +76,7 @@ request is completed.
    asyncio.run(main())
 
 The following legacy examples are not maintained on a regular basis. They serve
-only for demonstration purposes - make sure to checkout the documentation of the
+only for demonstration purposes - make sure to check out the documentation of the
 individual functions.
 
 .. literalinclude:: ../../../examples/spot_examples.py

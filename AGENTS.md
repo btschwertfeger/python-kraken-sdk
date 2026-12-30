@@ -25,16 +25,22 @@ Use `uv` exclusively (never bare `python`/`pip`).
   Markers mirror the layout: `spot`, `futures`, `*_auth` (private), plus
   per-domain markers like `spot_market`, `futures_user`, `spot_websocket`,
   `xstocks`. `wip` marks a single hand-run test (`make wip`).
+- Offline tests only: `uv run pytest -m unit` (no network, no API keys). The
+  `unit` / `integration` markers are a separate axis from the domain markers.
 - Build / docs: `make build`, `make doc`.
 
 ### Testing notes
 
-Tests run against the **live Kraken API**, so they are flaky by design — pytest
-is configured with retries and a 60s timeout (`pyproject.toml`). Authenticated
+Tests marked `integration` run against the **live Kraken API**, so they are
+flaky by design — pytest is configured with retries and a 60s timeout
+(`pyproject.toml`). Tests marked `unit` are offline and deterministic (base API,
+websocket internals, CLI, MCP). Some files mix both. Authenticated
 tests read credentials from environment variables (`SPOT_API_KEY`,
 `SPOT_SECRET_KEY`, `XSTOCKS_API_KEY`/`XSTOCKS_SECRET_KEY`/`XSTOCKS_API_URL`,
 and the Futures equivalents) via the `conftest.py` fixtures; they are skipped /
-fail without valid keys. `asyncio_mode = auto`.
+fail without valid keys. Kraken retired the Futures demo environment
+(`sandbox=True`), so the Futures trade tests are skipped and
+`test_demo_api_available` xfails until it returns. `asyncio_mode = auto`.
 
 ## Architecture
 
@@ -95,6 +101,17 @@ intentionally mirror Kraken's API docs rather than PEP8 (see the
 appropriate base client and calls `request` against the given URL, handling
 auth in the background. It is not a wrapper around the domain clients.
 
+### MCP server (`src/kraken/mcp.py`, entry point `kraken-mcp`)
+
+Optional (`python-kraken-sdk[mcp]`). Exposes `SpotClient.request` and
+`FuturesClient.request` as two tools, `spot_request` and `futures_request`,
+over stdio. Like the CLI, it bypasses the domain clients. Credentials come only
+from `KRAKEN_SPOT_API_KEY` / `KRAKEN_SPOT_SECRET_KEY`,
+`KRAKEN_FUTURES_API_KEY` / `KRAKEN_FUTURES_SECRET_KEY` and
+`KRAKEN_FUTURES_SANDBOX` (never tool arguments). The MCP SDK runs tool calls on
+worker threads and the base clients are not thread-safe, so each client call is
+wrapped in a per-client lock. Tests are in `tests/mcp/` (`mcp` marker).
+
 ## Conventions
 
 - Type hints on all signatures; ruff + mypy run in `strict` mode (config in
@@ -132,6 +149,8 @@ Derived from the repository's own history — match it.
 - For larger changes, use `# Summary` or `## <topic>` headers with bullet lists
   of the notable changes.
 - End issue-linked PRs with `Closes #<n>` on its own line.
+- The PR template requires addressing `.github/self-review.md` (all pre-commit
+  hooks pass, tests for new functions, docstring with a working example).
 
 ### Assignees
 

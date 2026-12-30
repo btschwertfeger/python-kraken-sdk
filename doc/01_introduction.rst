@@ -29,7 +29,7 @@ application of trading strategies, in which as far as possible all interaction
 possibilities with the crypto asset exchange Kraken are implemented, tested
 and documented.
 
-- Gladly open an issue on GitHub on make if something is incorrect or missing
+- Gladly open an issue on GitHub if something is incorrect or missing
   (`python-kraken-sdk/issues`_).
 - The output in the examples may differ, as these are only intended as examples
   and may change in the future.
@@ -87,7 +87,8 @@ Projects using this SDK:
 
 **ONLY tagged releases are available at PyPI**. The content of the master branch
 may not match with the content of the latest release. - Please have a look at
-the release specific READMEs and changelogs.
+the release specific READMEs and the
+`release notes <https://github.com/btschwertfeger/python-kraken-sdk/releases>`_.
 
 It is also recommended to **pin the used version** to avoid unexpected behavior
 on new releases.
