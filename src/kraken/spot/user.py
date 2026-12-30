@@ -19,6 +19,12 @@ from typing import Self, cast
 
 from kraken.base_api import SpotClient, defined, ensure_string
 
+_OFS_DEPRECATION = (
+    "Kraken deprecated `ofs` on 30 September 2026 and will remove offset"
+    ' pagination. Pass `with_cursor` ("true") and `cursor` via `extra_params`'
+    " instead."
+)
+
 
 class User(SpotClient):
     """
@@ -82,7 +88,7 @@ class User(SpotClient):
 
         Requires the ``Query funds`` permission in the API key settings.
 
-        - https://docs.kraken.com/api/docs/rest-api/get-account-balance
+        - https://docs.kraken.com/api-reference/account-data/get-account-balance
 
         .. code-block:: python
             :linenos:
@@ -119,7 +125,7 @@ class User(SpotClient):
 
         Requires the ``Query funds`` permission in the API key settings.
 
-        - https://docs.kraken.com/api/docs/rest-api/get-extended-balance
+        - https://docs.kraken.com/api-reference/account-data/get-extended-balance
 
         :return: Dictionary containing the ``currency`` as keys, that hold a
             dictionary containing the ``balance`` key holding the actual balance
@@ -211,7 +217,7 @@ class User(SpotClient):
         Requires the ``Query funds``, ``Query open orders & trades``, and
         ``Query closed orders & trades`` permissions in the API key settings.
 
-        - https://docs.kraken.com/api/docs/rest-api/get-trade-balance
+        - https://docs.kraken.com/api-reference/account-data/get-trade-balance
 
         :param asset: The base asset to determine the balances (default:
             ``ZUSD``)
@@ -260,7 +266,7 @@ class User(SpotClient):
         Requires the ``Query open orders & trades`` permission in the API key
         settings.
 
-        - https://docs.kraken.com/api/docs/rest-api/get-open-orders
+        - https://docs.kraken.com/api-reference/account-data/get-open-orders
 
         :param userref: Filter the results by user reference id
         :type userref: int, optional
@@ -343,7 +349,7 @@ class User(SpotClient):
         Requires the ``Query closed orders & trades`` permission in the API key
         settings.
 
-        - https://docs.kraken.com/api/docs/rest-api/get-closed-orders
+        - https://docs.kraken.com/api-reference/account-data/get-closed-orders
 
         :param userref: Filter the results by user reference id
         :type userref: int, optional
@@ -354,6 +360,13 @@ class User(SpotClient):
         :param end: Unix timestamp to define the last result to include
         :type end: int, optional
         :param ofs: Offset for pagination
+
+            .. deprecated::
+                Since 30 September 2026, and Kraken will remove offset
+                pagination. Pass ``extra_params={"with_cursor": "true"}``
+                instead, and for each further page also ``"cursor"`` with the
+                ``cursor.next`` of the previous response.
+
         :type ofs: int, optional
         :param closetime: Specify the exact time frame, one of: ``both``,
             ``open``, ``close`` (default: ``both``)
@@ -416,6 +429,11 @@ class User(SpotClient):
         if defined(end):
             params["end"] = end
         if defined(ofs):
+            warnings.warn(
+                _OFS_DEPRECATION,
+                category=DeprecationWarning,
+                stacklevel=2,
+            )
             params["ofs"] = ofs
 
         return self.request(  # type: ignore[return-value]
@@ -441,7 +459,7 @@ class User(SpotClient):
         Requires the ``Query open orders & trades`` and ``Query closed orders &
         trades`` permissions in the API key settings.
 
-        - https://docs.kraken.com/api/docs/rest-api/get-orders-info
+        - https://docs.kraken.com/api-reference/account-data/query-orders-info
 
         :param txid: A transaction id of a specific order, a list of txids or a
             string containing a comma delimited list of txids
@@ -550,7 +568,7 @@ class User(SpotClient):
         Requires the ``Query open orders & trades`` and ``Query closed orders &
         trades`` permissions in the API key settings.
 
-        - https://docs.kraken.com/api/docs/rest-api/get-order-amends
+        - https://docs.kraken.com/api-reference/account-data/get-order-amends
 
         :param order_id: The ``order_id`` to filter for.
         :type txid: str
@@ -583,7 +601,7 @@ class User(SpotClient):
         *,
         trades: bool | None = False,
         consolidate_taker: bool = True,
-        ledgers: bool = False,
+        ledgers: bool | None = None,
         extra_params: dict | None = None,
     ) -> dict:
         """
@@ -592,7 +610,7 @@ class User(SpotClient):
         Requires the ``Query closed orders & trades`` permission in the API key
         settings.
 
-        - https://docs.kraken.com/api/docs/rest-api/get-trade-history
+        - https://docs.kraken.com/api-reference/account-data/get-trades-history
 
         :param type_: Filter by type of trade, one of: ``all``, ``any
             position``, ``closed position``, ``closing position``, and ``no
@@ -602,6 +620,15 @@ class User(SpotClient):
         :type start: int, optional
         :param end: Timestamp or txid to define the last included result
         :type end: int, optional
+        :param ofs: Offset for pagination
+
+            .. deprecated::
+                Since 30 September 2026, and Kraken will remove offset
+                pagination. Pass ``extra_params={"with_cursor": "true"}``
+                instead, and for each further page also ``"cursor"`` with the
+                ``cursor.next`` of the previous response.
+
+        :type ofs: int, optional
         :param trades: Include trades related to a position or not (default:
             ``False``)
         :type trades: bool, optional
@@ -609,8 +636,13 @@ class User(SpotClient):
             (default: ``True``)
         :type consolidate_taker: bool
         :param ledgers: Include related leger entries for filtered trade
-            (default: ``False``)
-        :type ledgers: bool
+            (default: ``None``)
+
+            .. deprecated::
+                Since 1 December 2026. Kraken advises not to rely on this
+                parameter.
+
+        :type ledgers: bool, optional
 
         .. code-block:: python
             :linenos:
@@ -646,14 +678,25 @@ class User(SpotClient):
         params: dict = {
             "type": type_,
             "trades": trades,
-            "ledgers": ledgers,
             "consolidate_taker": consolidate_taker,
         }
+        if defined(ledgers):
+            warnings.warn(
+                "Kraken deprecated `ledgers` on 1 December 2026, do not rely on it.",
+                category=DeprecationWarning,
+                stacklevel=2,
+            )
+            params["ledgers"] = ledgers
         if defined(start):
             params["start"] = start
         if defined(end):
             params["end"] = end
         if defined(ofs):
+            warnings.warn(
+                _OFS_DEPRECATION,
+                category=DeprecationWarning,
+                stacklevel=2,
+            )
             params["ofs"] = ofs
         return self.request(  # type: ignore[return-value]
             method="POST",
@@ -677,7 +720,7 @@ class User(SpotClient):
         Requires the ``Query open orders & trades`` and ``Query closed orders &
         trades`` permission in the API key settings.
 
-        - https://docs.kraken.com/api/docs/rest-api/get-trades-info
+        - https://docs.kraken.com/api-reference/account-data/query-trades-info
 
         :param txid: txid or list of txids or comma delimited list of txids as
             string
@@ -737,7 +780,7 @@ class User(SpotClient):
         Requires the ``Query open orders & trades`` permission in the API key
         settings.
 
-        - https://docs.kraken.com/api/docs/rest-api/get-open-positions
+        - https://docs.kraken.com/api-reference/account-data/get-open-positions
 
         :param txid: Filter by txid or list of txids or comma delimited list of
             txids as string
@@ -794,7 +837,7 @@ class User(SpotClient):
     def get_ledgers_info(
         self: User,
         asset: str | list[str] | None = "all",
-        aclass: str | None = "currency",
+        aclass: str | None = None,
         type_: str | None = "all",
         start: int | None = None,
         end: int | None = None,
@@ -809,12 +852,20 @@ class User(SpotClient):
         Requires the ``Query funds`` and ``Query ledger entries`` permissions in
         the API key settings.
 
-        - https://docs.kraken.com/api/docs/rest-api/get-ledgers
+        - https://docs.kraken.com/api-reference/account-data/get-ledgers-info
 
         :param asset: The asset(s) to filter for (default: ``all``)
         :type asset: str | list[str]
-        :param aclass: The asset class (default: ``currency`` )
-        :type aclass: str
+        :param aclass: The asset class, Kraken assumes ``currency`` if not set
+            (default: ``None``)
+
+            .. deprecated::
+                Since 30 September 2026. Pass ``asset`` as list of
+                ``{"asset": ..., "aclass": ...}`` objects via
+                :func:`kraken.base_api.SpotClient.request` with
+                ``do_json=True`` instead.
+
+        :type aclass: str, optional
         :param type_: Ledger type, one of: ``all``, ``deposit``, ``withdrawal``,
          ``trade``, ``margin``, ``rollover``, ``credit``, ``transfer``,
          ``settled``, ``staking``, and ``sale`` (default: ``all``)
@@ -824,6 +875,13 @@ class User(SpotClient):
         :param end: Unix timestamp to define the last result
         :type end: int, optional
         :param ofs: Offset for pagination
+
+            .. deprecated::
+                Since 30 September 2026, and Kraken will remove offset
+                pagination. Pass ``extra_params={"with_cursor": "true"}``
+                instead, and for each further page also ``"cursor"`` with the
+                ``cursor.next`` of the previous response.
+
         :type ofs: int, optional
 
         .. code-block:: python
@@ -852,12 +910,26 @@ class User(SpotClient):
                 }
             }
         """
-        params: dict = {"asset": asset, "aclass": aclass, "type": type_}
+        params: dict = {"asset": asset, "type": type_}
+        if defined(aclass):
+            warnings.warn(
+                "Kraken deprecated `aclass` on 30 September 2026. Request the"
+                " `Ledgers` endpoint with `asset` as list of"
+                " {'asset': ..., 'aclass': ...} objects instead.",
+                category=DeprecationWarning,
+                stacklevel=3,
+            )
+            params["aclass"] = aclass
         if defined(start):
             params["start"] = start
         if defined(end):
             params["end"] = end
         if defined(ofs):
+            warnings.warn(
+                _OFS_DEPRECATION,
+                category=DeprecationWarning,
+                stacklevel=3,
+            )
             params["ofs"] = ofs
         return self.request(  # type: ignore[return-value]
             method="POST",
@@ -871,7 +943,7 @@ class User(SpotClient):
         self: User,
         id_: str | list[str],
         *,
-        trades: bool | None = False,
+        trades: bool | None = None,
         extra_params: dict | None = None,
     ) -> dict:
         """
@@ -880,13 +952,18 @@ class User(SpotClient):
         Requires the ``Query funds`` and ``Query ledger entries`` permissions in
         the API key settings.
 
-        - https://docs.kraken.com/api/docs/rest-api/get-ledgers-info
+        - https://docs.kraken.com/api-reference/account-data/query-ledgers
 
         :param id_: Ledger id as string, list of strings, or comma delimited
             list of ledger ids as string
         :type id_: str | list[str]
         :param trades: Include trades related to a position or not (default:
-            ``False``)
+            ``None``)
+
+            .. deprecated::
+                Since 30 September 2026. Kraken advises not to rely on this
+                parameter.
+
         :type trades: bool, optional
 
         .. code-block:: python
@@ -910,10 +987,18 @@ class User(SpotClient):
                 }
             }
         """
+        params: dict = {"id": id_}
+        if defined(trades):
+            warnings.warn(
+                "Kraken deprecated `trades` on 30 September 2026, do not rely on it.",
+                category=DeprecationWarning,
+                stacklevel=3,
+            )
+            params["trades"] = trades
         return self.request(  # type: ignore[return-value]
             method="POST",
             uri="/0/private/QueryLedgers",
-            params={"trades": trades, "id": id_},
+            params=params,
             extra_params=extra_params,
         )
 
@@ -930,7 +1015,7 @@ class User(SpotClient):
 
         Requires the ``Query funds`` permission in the API key settings.
 
-        - https://docs.kraken.com/api/docs/rest-api/get-trade-volume
+        - https://docs.kraken.com/api-reference/account-data/get-trade-volume
 
         :param pair: Asset pair, list of asset pairs, or comma delimited list
             (as string) of asset pairs to filter. For non-forex asset classes
@@ -1034,7 +1119,7 @@ class User(SpotClient):
                 f"`fee_info={fee_info}` has no effect: Kraken now derives fee"
                 " inclusion from `pair` alone, treating `fee_info` as a legacy"
                 " no-op parameter. It will be removed in a future release. See"
-                " https://docs.kraken.com/api/docs/rest-api/get-trade-volume",
+                " https://docs.kraken.com/api-reference/account-data/get-trade-volume",
                 category=DeprecationWarning,
                 stacklevel=3,
             )
@@ -1087,7 +1172,7 @@ class User(SpotClient):
         closed orders & trades`` must be set. For exporting ledgers the ``Query
         funds`` and ``Query ledger entries`` must be set.
 
-        - https://docs.kraken.com/api/docs/rest-api/add-export
+        - https://docs.kraken.com/api-reference/account-data/request-export-report
 
         :param report: Kind of report, one of: ``trades`` and ``ledgers``
         :type report: str
@@ -1151,7 +1236,7 @@ class User(SpotClient):
         closed orders & trades`` must be set. For exporting ledgers the ``Query
         funds`` and ``Query ledger entries`` must be set.
 
-        - https://docs.kraken.com/api/docs/rest-api/export-status
+        - https://docs.kraken.com/api-reference/account-data/get-export-report-status
 
         :param report: Kind of report, one of: ``trades``, ``ledgers``
         :type report: str
@@ -1215,7 +1300,7 @@ class User(SpotClient):
         closed orders & trades`` must be set. For exporting ledgers the ``Query
         funds`` and ``Query ledger entries`` must be set.
 
-        - https://docs.kraken.com/api/docs/rest-api/retrieve-export
+        - https://docs.kraken.com/api-reference/account-data/retrieve-data-export
 
         :param id_: Id of the report that was requested
         :type id_: str
@@ -1265,7 +1350,7 @@ class User(SpotClient):
         closed orders & trades`` must be set. For exporting ledgers the ``Query
         funds`` and ``Query ledger entries`` must be set.
 
-        - https://docs.kraken.com/api/docs/rest-api/remove-export
+        - https://docs.kraken.com/api-reference/account-data/delete-export-report
 
         :param id_: The id of the report
         :type id_: str
@@ -1302,7 +1387,7 @@ class User(SpotClient):
         Create a subaccount for trading. This is currently *only available for
         institutional clients*.
 
-        - https://docs.kraken.com/api/docs/rest-api/create-subaccount
+        - https://docs.kraken.com/api-reference/subaccounts/create-subaccount
 
         :param username: The username for the new subaccount
         :type username: str
@@ -1341,7 +1426,7 @@ class User(SpotClient):
         available for institutional clients and must be called by the master
         account*.
 
-        - https://docs.kraken.com/api/docs/rest-api/account-transfer
+        - https://docs.kraken.com/api-reference/subaccounts/account-transfer
 
         :param asset: The asset to transfer
         :type asset: str
