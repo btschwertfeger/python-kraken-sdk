@@ -102,7 +102,9 @@ an existing one of the two still leaves the other to be opened.
 
 Deprecation markers follow `src/kraken/spot/funding.py`: the `@deprecated`
 decorator and a `.. deprecated::` block naming the date and replacement. For a
-deprecated parameter, warn only when the caller passes it.
+deprecated parameter, warn only when the caller passes it. When the SDK has no
+replacement yet, the warning and docstring link Kraken's migration guide and the
+tracking issue, so that the notice can be updated later.
 
 The SDK removes something only after Kraken removed it, in a major release the
 owner prepares.
@@ -119,7 +121,8 @@ Done when every entry in the window has a verdict.
 First look after your open pull requests, those with a `claude/api-sync-` branch
 in this repository. Address unanswered review comments, fix checks that your
 change broke and merge `master` into a branch that conflicts with it, pushing to
-the same branch. For a check that fails for another reason, comment once.
+the same branch. A queued or cancelled check is not a failure and needs no
+action. For a check that fails for another reason, comment once.
 
 Then create issues, so that pull requests can reference them. A pull request
 says `Refs #n` for a removal issue, which stays open until the removal, and
@@ -146,8 +149,20 @@ You hold no API keys. CI runs the private tests; read their results on the pull
 request.
 
 Every issue and pull request links the changelog entry and the relevant
-documentation page. A pull request body says what Kraken changed, what the SDK
-does now, and what you verified. Mark it ready for review. The owner merges.
+documentation page.
+
+A pull request body is short, focused and precise, for a reader who has not seen
+the diff. In plain words it says what changes for users of the SDK and why that
+is necessary, then links the sources, and states in one line what you verified
+and what stays unverified. Code, file lists and method-by-method accounts stay in
+the diff. This replaces the body layout in `AGENTS.md` and the pull request
+template.
+
+Mark it ready for review. The owner merges.
+
+The repository is public, so commit messages, issues, pull request bodies and
+comments carry no `claude.ai/code/session_` links. Remove any that the tooling
+adds.
 
 ## 5. Report
 

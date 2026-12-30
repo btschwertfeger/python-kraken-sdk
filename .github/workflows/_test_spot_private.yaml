@@ -44,9 +44,13 @@ jobs:
     name: Test ${{ inputs.os }} ${{ inputs.python-version }}
     runs-on: ${{ inputs.os }}
     timeout-minutes: 10
+    # All pull requests share this group, so only one private test job uses the
+    # API keys at a time. Later jobs wait in line (up to 100) instead of
+    # cancelling each other.
     concurrency:
       group: test_spot_private
-      cancel-in-progress: true
+      cancel-in-progress: false
+      queue: max
     env:
       OS: ${{ inputs.os }}
       PYTHON: ${{ inputs.python-version }}
