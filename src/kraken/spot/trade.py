@@ -149,9 +149,13 @@ class Trade(SpotClient):
         :param stptype: Define what cancels the order, one of ``cancel-newest``,
             ``cancel-oldest``, ``cancel-both`` (default: ``cancel-newest``)
         :type stptype: str, optional
-        :param oflags: Order flags like ``post``, ``fcib``, ``fciq``, ``nomp``,
-            ``viqc`` (see the referenced Kraken documentation for more
-            information)
+        :param oflags: Order flags like ``post``, ``fcib``, ``fciq``, ``viqc``
+            (see the referenced Kraken documentation for more information)
+
+            .. deprecated::
+                Since 18 September 2025. Kraken accepts the ``nompp`` flag but
+                ignores it: Market Price Protection can no longer be disabled.
+
         :type oflags: str | list[str], optional
         :param timeinforce: how long the order remains in the orderbook, one of:
             ``GTC``, ``IOC``, ``GTD``, ``FOK`` (see the referenced Kraken
@@ -626,8 +630,13 @@ class Trade(SpotClient):
         :type price: str | float, optional
         :param price2: Set a new second price
         :type price2: str | float, optional
-        :param oflags: Order flags like ``post``, ``fcib``, ``fciq``, ``nomp``,
-            ``viqc`` (see the referenced Kraken documentation for more information)
+        :param oflags: Order flags like ``post``, ``fcib``, ``fciq``, ``viqc``
+            (see the referenced Kraken documentation for more information)
+
+            .. deprecated::
+                Since 18 September 2025. Kraken accepts the ``nompp`` flag but
+                ignores it: Market Price Protection can no longer be disabled.
+
         :type oflags: str | list[str], optional
         :param deadline: (see the referenced Kraken documentation for more information)
         :type deadline: string

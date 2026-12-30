@@ -608,8 +608,10 @@ class SpotWSClient(SpotWSClientBase):
         The available methods and their documentation are listed below (as of
         June 2023):
 
+        - `add_group <https://docs.kraken.com/exchange/api-reference/spot-websocket-v2/add_group>`_
         - `add_order <https://docs.kraken.com/exchange/api-reference/spot-websocket-v2/add_order>`_
         - `amend_order` <https://docs.kraken.com/exchange/api-reference/spot-websocket-v2/amend_order>`_
+        - `cancel_group <https://docs.kraken.com/exchange/api-reference/spot-websocket-v2/cancel_group>`_
         - `cancel_order <https://docs.kraken.com/exchange/api-reference/spot-websocket-v2/cancel_order>`_
         - `cancel_all <https://docs.kraken.com/exchange/api-reference/spot-websocket-v2/cancel_all>`_
         - `cancel_all_orders_after <https://docs.kraken.com/exchange/api-reference/spot-websocket-v2/cancel_after>`_
@@ -621,12 +623,14 @@ class SpotWSClient(SpotWSClientBase):
         :rtype: list[str]
         """
         return [
+            "add_group",
             "add_order",
             "amend_order",
             "batch_add",
             "batch_cancel",
             "cancel_all",
             "cancel_all_orders_after",
+            "cancel_group",
             "cancel_order",
             "edit_order",
         ]
