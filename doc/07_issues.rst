@@ -18,7 +18,7 @@ Futures Trading
   ``order_id`` or ``orderId`` is used, ``cliOrdId`` seems to work in all cases.
 - Kraken's API doesn't seem to know the ``trailing_stop`` order type and raises
   an error if this type is part of an order. This order type is documented here
-  https://docs.kraken.com/api/docs/futures-api/trading/send-order
+  https://docs.kraken.com/api-reference/order-management/send-order
 
   .. code-block:: python
     :linenos:

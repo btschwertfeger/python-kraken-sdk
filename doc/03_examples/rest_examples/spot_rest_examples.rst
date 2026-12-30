@@ -17,7 +17,7 @@ REST clients provided by `python-kraken-sdk`_ to access `Kraken`_'s REST API.
 For questions, feedback, additions, suggestions for improvement or problems
 `python-kraken-sdk/discussions`_ or `python-kraken-sdk/issues`_ may be helpful.
 
-See https://docs.kraken.com/api/docs/guides/global-intro for information about
+See https://docs.kraken.com/exchange/guides/overview for information about
 the available endpoints and their usage.
 
 The Spot client provides access to all un- and authenticated endpoints of

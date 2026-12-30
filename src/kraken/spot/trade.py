@@ -10,6 +10,7 @@
 
 from __future__ import annotations
 
+import warnings
 from decimal import Decimal
 from functools import lru_cache
 from math import floor
@@ -17,6 +18,12 @@ from typing import Self
 
 from kraken.base_api import SpotClient, defined, ensure_string
 from kraken.spot.market import Market
+from kraken.utils.utils import deprecated
+
+_CONDITIONAL_CLOSE_DEPRECATION = (
+    "Kraken decommissions conditional close orders on 1 February 2027. Use the"
+    " 'AddGroup' endpoint through 'request' instead."
+)
 
 
 class Trade(SpotClient):
@@ -108,7 +115,7 @@ class Trade(SpotClient):
         If the traded asset is a tokenized asset, `extra_params` must contain
         the key `"asset_class"` with value `"tokenized_asset"`.
 
-        - https://docs.kraken.com/api/docs/rest-api/add-order
+        - https://docs.kraken.com/api-reference/trading/add-order
 
         :param ordertype: The kind of the order, one of: ``market``, ``limit``,
             ``iceberg``, ``stop-loss``, ``take-profit``, ``stop-loss-limit``,
@@ -149,9 +156,13 @@ class Trade(SpotClient):
         :param stptype: Define what cancels the order, one of ``cancel-newest``,
             ``cancel-oldest``, ``cancel-both`` (default: ``cancel-newest``)
         :type stptype: str, optional
-        :param oflags: Order flags like ``post``, ``fcib``, ``fciq``, ``nomp``,
-            ``viqc`` (see the referenced Kraken documentation for more
-            information)
+        :param oflags: Order flags like ``post``, ``fcib``, ``fciq``, ``viqc``
+            (see the referenced Kraken documentation for more information)
+
+            .. deprecated::
+                Since 18 September 2025. Kraken accepts the ``nompp`` flag but
+                ignores it: Market Price Protection can no longer be disabled.
+
         :type oflags: str | list[str], optional
         :param timeinforce: how long the order remains in the orderbook, one of:
             ``GTC``, ``IOC``, ``GTD``, ``FOK`` (see the referenced Kraken
@@ -171,11 +182,21 @@ class Trade(SpotClient):
             ``iceberg``, ``stop-loss``, ``take-profit``, ``stop-loss-limit``,
             ``take-profit-limit``, ``trailing-stop``, ``trailing-stop-limit``
             (see the referenced Kraken documentation for more information)
+
+            .. deprecated::
+                Kraken decommissions conditional close orders, and with them
+                ``close_ordertype``, ``close_price`` and ``close_price2``, on 1
+                February 2027. Use the ``AddGroup`` endpoint through
+                :func:`kraken.base_api.SpotClient.request` instead, see the
+                `group orders guide
+                <https://docs.kraken.com/exchange/guides/general/group-orders>`_.
+
         :type close_ordertype: str, optional
-        :param close_price: Conditional close price
+        :param close_price: Conditional close price (deprecated, see
+            ``close_ordertype``)
         :type close_price: str | float, optional
         :param close_price2: The price2 for the conditional order - see the
-            price2 parameter description
+            price2 parameter description (deprecated, see ``close_ordertype``)
         :type close_price2: str | float, optional
         :param deadline: RFC3339 timestamp + {0..60} seconds that defines when
             the matching engine should reject the order.
@@ -262,16 +283,10 @@ class Trade(SpotClient):
 
         .. code-block:: python
             :linenos:
-            :caption: Spot Trade: Create stop-loss-limit and take-profit-limit orders
+            :caption: Spot Trade: Create stop-loss-limit orders
 
-            ''' When the price hits $25000:
-               1. A limit buy order will be placed at $24000 with 2x leverage.
-               2. When the limit order gets closed/filled at $24000 The
-                  stop-loss-limit part is done and the tale-profit-limit part
-                  begins.
-               3. When the price hits $27000 a limit order will be placed at
-                  $26800 to sell 1.2 BTC. This ensures that the asset will be
-                  sold for $26800 or better.
+            ''' When the price hits $24000, a limit buy order will be placed at
+            $25000 with 4x leverage.
             '''
 
             >>> from kraken.spot import Trade
@@ -292,20 +307,15 @@ class Trade(SpotClient):
             ...     timeinforce="GTC",
             ...     leverage=4,
             ...     deadline=deadline,
-            ...     close_ordertype="take-profit-limit",
-            ...     close_price=27000,
-            ...     close_price2=26800,
             ... )
             {
                 'descr': {
-                    'order': 'buy 0.00100000 XBTUSD @ stop loss 24000.0 -> limit
-                    25000.0 with 2:1 leverage', 'close': 'close position @ take
-                    profit 27000.0 -> limit 26800.0'
+                    'order': 'buy 1.20000000 XBTUSD @ stop loss 24000.0 -> limit
+                    25000.0 with 4:1 leverage'
                 }
             }
 
-            ''' The price2 and close_price2 can also be set to absolute or
-            relative changes.
+            ''' The price2 can also be set to absolute or relative changes.
                 * Prefixed using "+" or "-" defines the change in the quote
                   asset
                 * Prefixed by # is the same as "+" and "-" but the sign is set
@@ -323,18 +333,45 @@ class Trade(SpotClient):
             ...     validate=True,
             ...     trigger="last",
             ...     timeinforce="GTC",
-            ...     close_ordertype="take-profit-limit",
-            ...     close_price=27000,
-            ...     close_price2="#2%",
             ... )
             {
                 'descr': {
-                    'order': 'buy 0.00100000 XBTUSD @ stop loss 24000.0 -> limit
-                    +1000.0', 'close': 'close position @ take profit 27000.0 ->
-                    limit -2.0000%'
+                    'order': 'buy 1.20000000 XBTUSD @ stop loss 24000.0 -> limit
+                    +1000.0'
                 }
             }
+
+        .. code-block:: python
+            :linenos:
+            :caption: Spot Trade: Attach a take-profit and a stop-loss with AddGroup
+
+            >>> from kraken.spot import Trade
+            >>> trade = Trade(key="api-key", secret="secret-key")
+            >>> order = {"pair": "XBTUSD", "volume": "1"}
+            >>> exit_order = order | {"type": "sell"}
+            >>> trade.request(
+            ...     method="POST",
+            ...     uri="/0/private/AddGroup",
+            ...     params={
+            ...         "group_type": "bracket",
+            ...         "primary_order": order
+            ...         | {"type": "buy", "ordertype": "limit", "price": "50000"},
+            ...         "orders": [
+            ...             exit_order | {"ordertype": "take-profit", "price": "55000"},
+            ...             exit_order | {"ordertype": "stop-loss", "price": "48500"},
+            ...         ],
+            ...     },
+            ...     do_json=True,
+            ... )
         """
+        if any(
+            defined(value) for value in (close_ordertype, close_price, close_price2)
+        ):
+            warnings.warn(
+                _CONDITIONAL_CLOSE_DEPRECATION,
+                category=DeprecationWarning,
+                stacklevel=3,  # skip the ensure_string wrapper
+            )
         params: dict = {
             "ordertype": ordertype,
             "type": side,
@@ -438,9 +475,15 @@ class Trade(SpotClient):
         Requires the ``Create and modify orders`` permission in
         the API key settings.
 
-        - https://docs.kraken.com/api/docs/rest-api/add-order-batch
+        - https://docs.kraken.com/api-reference/trading/add-order-batch
 
         :param orders: Dictionary of order objects (see the referenced Kraken documentation for more information)
+
+            .. deprecated::
+                Kraken decommissions the ``close`` object of an order on 1
+                February 2027. Use the ``AddGroup`` endpoint through
+                :func:`kraken.base_api.SpotClient.request` instead.
+
         :type orders: list[dict]
         :param pair: Asset pair to place the orders for
         :type pair: str
@@ -459,11 +502,6 @@ class Trade(SpotClient):
             >>> trade = Trade(key="api-key", secret="secret-key")
             >>> trade.create_order_batch(orders=[
             ...         {
-            ...             "close": {
-            ...                 "ordertype": "stop-loss-limit",
-            ...                 "price": 21000,
-            ...                 "price2": 20000,
-            ...             },
             ...             "ordertype": "limit",
             ...             "price": 25000,
             ...             "timeinforce": "GTC",
@@ -485,14 +523,19 @@ class Trade(SpotClient):
             {
                 'orders': [{
                     'order': 'buy 1 BTCUSD @ limit 25000',
-                    'txid': 'O5TLGX-DKKTU-WKRAZ5',
-                    'close': 'close position @ stop loss 21000.0 -> limit 20000.0'
+                    'txid': 'O5TLGX-DKKTU-WKRAZ5'
                 }, {
                     'order': "sell 2 BTCUSD @ limit 1000000',
                     'txid': 'OBGFYP-XVQNL-P4GMWF'
                 }]
             }
         """
+        if any("close" in order for order in orders):
+            warnings.warn(
+                _CONDITIONAL_CLOSE_DEPRECATION,
+                category=DeprecationWarning,
+                stacklevel=2,
+            )
         params: dict = {"orders": orders, "pair": pair, "validate": validate}
         if defined(deadline):
             params["deadline"] = deadline
@@ -525,7 +568,7 @@ class Trade(SpotClient):
         Requires the ``Create and modify orders`` and ``Cancel & close orders``
         permissions in the API key settings.
 
-        - https://docs.kraken.com/api/docs/rest-api/amend-order
+        - https://docs.kraken.com/api-reference/trading/amend-order
 
         :param txid: The txid of the order to amend
         :type txid: str, optional
@@ -591,6 +634,10 @@ class Trade(SpotClient):
             extra_params=extra_params,
         )
 
+    @deprecated(
+        "The 'edit_order' function uses Kraken's 'EditOrder' endpoint, which is"
+        " decommissioned on 1 February 2027. Use 'amend_order' instead.",
+    )
     @ensure_string("oflags")
     def edit_order(  # pylint: disable=too-many-arguments # noqa: PLR0913, PLR0917
         self: Trade,
@@ -609,12 +656,18 @@ class Trade(SpotClient):
         extra_params: dict | None = None,
     ) -> dict:
         """
+        .. deprecated::
+            Kraken decommissions the ``EditOrder`` endpoint on 1 February 2027.
+            Use :func:`kraken.spot.Trade.amend_order` instead, see `order amends
+            <https://docs.kraken.com/exchange/guides/general/amends>`_ for how
+            amends differ from edits.
+
         Edit an open order.
 
         Requires the ``Create and modify orders`` permission in the API key
         settings.
 
-        - https://docs.kraken.com/api/docs/rest-api/edit-order
+        - https://docs.kraken.com/api-reference/trading/edit-order
 
         :param txid: The txid of the order to edit
         :type txid: str
@@ -626,8 +679,13 @@ class Trade(SpotClient):
         :type price: str | float, optional
         :param price2: Set a new second price
         :type price2: str | float, optional
-        :param oflags: Order flags like ``post``, ``fcib``, ``fciq``, ``nomp``,
-            ``viqc`` (see the referenced Kraken documentation for more information)
+        :param oflags: Order flags like ``post``, ``fcib``, ``fciq``, ``viqc``
+            (see the referenced Kraken documentation for more information)
+
+            .. deprecated::
+                Since 18 September 2025. Kraken accepts the ``nompp`` flag but
+                ignores it: Market Price Protection can no longer be disabled.
+
         :type oflags: str | list[str], optional
         :param deadline: (see the referenced Kraken documentation for more information)
         :type deadline: string
@@ -711,7 +769,7 @@ class Trade(SpotClient):
         Requires the ``Cancel/close orders`` permission in
         the API key settings.
 
-        - https://docs.kraken.com/api/docs/rest-api/cancel-order
+        - https://docs.kraken.com/api-reference/trading/cancel-order
 
         :param txid: Transaction id or user reference id to cancel
         :type txid: str | int, optional
@@ -752,7 +810,7 @@ class Trade(SpotClient):
         Requires the ``Cancel/close orders`` permission in
         the API key settings.
 
-        - https://docs.kraken.com/api/docs/rest-api/cancel-all-orders
+        - https://docs.kraken.com/api-reference/trading/cancel-all-orders
 
         :return: Success or failure - Number of closed orders
         :rtype: dict
@@ -784,7 +842,7 @@ class Trade(SpotClient):
         Requires the ``Create and modify orders`` permission in
         the API key settings.
 
-        - https://docs.kraken.com/api/docs/rest-api/cancel-all-orders-after
+        - https://docs.kraken.com/api-reference/trading/cancel-all-orders-after-x
 
         :param timeout: Optional The timeout in seconds, deactivate by passing the default: ``0``
         :type timeout: int, optional
@@ -822,7 +880,7 @@ class Trade(SpotClient):
         Requires the ``Cancel/close orders`` permission in
         the API key settings.
 
-        - https://docs.kraken.com/api/docs/rest-api/cancel-order-batch
+        - https://docs.kraken.com/api-reference/trading/cancel-order-batch
 
         :param orders: List of orders to cancel
         :type orders: list[str | int]

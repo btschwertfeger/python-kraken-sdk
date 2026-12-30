@@ -114,11 +114,6 @@ def trade_examples() -> None:
         trade.create_order_batch(
             orders=[
                 {
-                    "close": {
-                        "ordertype": "stop-loss-limit",
-                        "price": 120,
-                        "price2": 110,
-                    },
                     "ordertype": "limit",
                     "price": 140,
                     "price2": 130,
@@ -142,7 +137,7 @@ def trade_examples() -> None:
     )
 
     print(
-        trade.edit_order(txid="sometxid", pair="BTC/EUR", volume=4.2, price=17000),
+        trade.amend_order(txid="sometxid", order_qty=4.2, limit_price=17000),
     )
     time.sleep(2)
 

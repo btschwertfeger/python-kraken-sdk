@@ -13,6 +13,7 @@ from __future__ import annotations
 from typing import Self
 
 from kraken.base_api import FuturesClient
+from kraken.utils.utils import deprecated
 
 
 class Funding(FuturesClient):
@@ -83,7 +84,7 @@ class Funding(FuturesClient):
         Retrieve information about the historical funding rates of a specific
         ``symbol``
 
-        - https://docs.kraken.com/api/docs/futures-api/trading/historical-funding-rates
+        - https://docs.kraken.com/api-reference/historical-funding-rates/historical-funding-rates
 
         :param symbol: The futures symbol to filter for
         :type symbol: str
@@ -134,7 +135,7 @@ class Funding(FuturesClient):
         Requires the ``General API - Full Access`` and ``Withdrawal API - Full
         access`` permissions in the API key settings.
 
-        - https://docs.kraken.com/api/docs/futures-api/trading/transfer
+        - https://docs.kraken.com/api-reference/transfers/initiate-wallet-transfer
 
         :param amount: The volume to transfer
         :type amount: str | float
@@ -192,7 +193,7 @@ class Funding(FuturesClient):
         Requires the ``General API - Full Access`` and ``Withdrawal API - Full
         access`` permissions in the API key settings.
 
-        - https://docs.kraken.com/api/docs/futures-api/trading/sub-account-transfer
+        - https://docs.kraken.com/api-reference/transfers/initiate-sub-account-transfer
 
         :param amount: The volume to transfer
         :type amount: str | float
@@ -236,6 +237,12 @@ class Funding(FuturesClient):
             extra_params=extra_params,
         )
 
+    @deprecated(
+        "The 'initiate_withdrawal_to_spot_wallet' function uses the Futures"
+        " 'POST /withdrawal' endpoint, which Kraken announced to remove on 30"
+        " November 2026. Use 'initiate_wallet_transfer' with toAccount='spot'"
+        " instead.",
+    )
     def initiate_withdrawal_to_spot_wallet(
         self: Funding,
         amount: str | float,
@@ -245,12 +252,19 @@ class Funding(FuturesClient):
         extra_params: dict | None = None,
     ) -> dict:
         """
+        .. deprecated::
+            Kraken announced to remove the ``POST /withdrawal`` endpoint on 30
+            November 2026. Use
+            :func:`kraken.futures.Funding.initiate_wallet_transfer` with
+            ``toAccount="spot"`` instead, where ``fromAccount`` takes the place
+            of ``sourceWallet`` and ``unit`` that of ``currency``.
+
         Enables the transfer of funds between the futures and spot wallet.
 
         Requires the ``General API - Full Access`` and ``Withdrawal API - Full
         access`` permissions in the API key settings.
 
-        - https://docs.kraken.com/api/docs/futures-api/trading/withdrawal
+        - https://docs.kraken.com/api-reference/transfers/initiate-withdrawal-to-spot-wallet
 
         :param amount: The volume to transfer
         :type amount: str | float
@@ -271,7 +285,18 @@ class Funding(FuturesClient):
             ...     amount=100,
             ...     currency='USDT',
             ...     sourceWallet='cash'
-            ... ))
+            ... )
+
+        .. code-block:: python
+            :linenos:
+            :caption: Futures Funding: Replacement for the deprecated method
+
+            >>> funding.initiate_wallet_transfer(
+            ...     amount=100,
+            ...     fromAccount='cash',
+            ...     toAccount='spot',
+            ...     unit='usdt'
+            ... )
         """
         if self.sandbox:
             raise ValueError("This function is not available in sandbox mode.")

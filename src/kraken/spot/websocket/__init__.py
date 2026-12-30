@@ -218,7 +218,7 @@ class SpotWSClientBase(SpotAsyncClient):
         websocket connection. This is used internally and in most cases not
         needed outside.
 
-        - https://docs.kraken.com/api/docs/guides/spot-ws-auth
+        - https://docs.kraken.com/exchange/guides/websockets/authentication
 
         :returns: The authentication token
         :rtype: dict
