@@ -32,6 +32,14 @@ LOG: logging.Logger = logging.getLogger(__name__)
 
 class FuturesWSClient(FuturesAsyncClient):
     """
+    .. deprecated::
+        This class uses Kraken's Derivatives WebSocket, which Kraken deprecated
+        on 12 November 2026 and shuts down on 1 March 2027. Its replacement is
+        the `Unified WebSocket
+        <https://docs.kraken.com/exchange/api-reference/unified-websocket>`_,
+        which this SDK does not support yet (see `issue #483
+        <https://github.com/btschwertfeger/python-kraken-sdk/issues/483>`_).
+
     Class to access public and (optional) private/authenticated websocket
     connection.
 
@@ -117,6 +125,12 @@ class FuturesWSClient(FuturesAsyncClient):
     PROD_ENV_URL: str = "futures.kraken.com/ws/v1"
     DEMO_ENV_URL: str = "demo-futures.kraken.com/ws/v1"
 
+    @deprecated(
+        "'FuturesWSClient' uses Kraken's Derivatives WebSocket, which Kraken shuts"
+        " down on 1 March 2027. Its replacement is the Unified WebSocket"
+        " (https://docs.kraken.com/exchange/api-reference/unified-websocket),"
+        " which this SDK does not support yet.",
+    )
     def __init__(  # nosec: B107
         self: FuturesWSClient,
         key: str = "",

@@ -22,6 +22,8 @@ from asyncio import sleep as async_sleep
 
 import pytest
 
+from kraken.futures import FuturesWSClient
+
 from .helper import FuturesWebsocketClientTestWrapper
 
 
@@ -72,6 +74,21 @@ def test_create_private_client(
     asyncio.run(instantiate_client())
 
     assert "{'event': 'info', 'version': 1}" in caplog.text
+
+
+@pytest.mark.unit
+@pytest.mark.futures
+@pytest.mark.futures_websocket
+def test_client_is_deprecated() -> None:
+    """Checks that creating the client warns about the Kraken shutdown date."""
+
+    async def instantiate_client() -> None:
+        with pytest.warns(DeprecationWarning, match="1 March 2027") as record:
+            client = FuturesWSClient()
+        assert record[0].filename == __file__
+        await client.close()
+
+    asyncio.run(instantiate_client())
 
 
 @pytest.mark.unit

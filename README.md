@@ -477,6 +477,11 @@ if __name__ == "__main__":
 
 ### `FuturesWSClient` (Websocket API)
 
+> ⚠️ `FuturesWSClient` is deprecated: Kraken shuts down the Derivatives
+> WebSocket on 1 March 2027. The SDK does not support its replacement, the
+> [Unified WebSocket](https://docs.kraken.com/exchange/api-reference/unified-websocket),
+> yet.
+
 Not only REST, also the websocket API for Kraken Futures is available. Examples
 are shown below and demonstrated in `examples/futures_ws_examples.py`.
 
