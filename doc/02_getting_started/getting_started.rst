@@ -20,7 +20,7 @@ Getting Started
 
 - Spot Trading: https://pro.kraken.com/app/settings/api
 - Futures Trading: https://futures.kraken.com/trade/settings/api
-- Futures Sandbox: https://demo-futures.kraken.com/settings/api
+- Futures Sandbox: no longer available (Kraken retired the demo environment)
 
 3. Start using the provided example scripts
 
@@ -48,8 +48,8 @@ the Kraken API docs require it) and Futures ``request`` methods as two tools,
 Credentials are never tool arguments. Configure them as environment
 variables instead: ``KRAKEN_SPOT_API_KEY`` / ``KRAKEN_SPOT_SECRET_KEY``,
 ``KRAKEN_FUTURES_API_KEY`` / ``KRAKEN_FUTURES_SECRET_KEY``, and optionally
-``KRAKEN_FUTURES_SANDBOX=1`` to target the Futures demo environment. Example
-client for Claude Code configuration:
+``KRAKEN_FUTURES_SANDBOX=1`` to target the Futures demo environment (currently
+unavailable). Example client for Claude Code configuration:
 
 .. code-block:: json
     :linenos:

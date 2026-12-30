@@ -4,9 +4,9 @@ Before creating a pull request you should check the following requirements that
 must be addressed before a PR will be accepted.
 
 - [ ] **All** pre-commit hooks must run through - successfully.
-- [ ] Make sure that the changes confirm the coding style of the
+- [ ] Make sure that the changes conform to the coding style of the
       [python-kraken-sdk](https://github.com/btschwertfeger/python-kraken-sdk).
-      Most issues will be resolve through the pre-commit hooks.
+      Most issues will be resolved through the pre-commit hooks.
 - [ ] Also take care to follow the community guidelines and the [Code of
       Conduct](./CODE_OF_CONDUCT.md).
 - [ ] Self-review your changes to detect typos, syntax errors, and any kind of

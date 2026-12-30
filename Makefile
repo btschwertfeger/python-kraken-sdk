@@ -112,23 +112,6 @@ ruff:
 ruff-fix:
 	$(UVX) ruff check --fix --preview .
 
-## changelog	Generate the changelog
-##
-.PHONY: changelog
-changelog:
-	docker run -it --rm \
-		-v $(PWD):/usr/local/src/your-app \
-		githubchangeloggenerator/github-changelog-generator \
-		--user btschwertfeger \
-		--project python-kraken-sdk \
-		--token $(GHTOKEN)  \
-		--breaking-labels Breaking \
-		--no-issues \
-		--no-issues-wo-labels \
-		--enhancement-labels Feature,enhancement \
-		--release-branch master \
-		--pr-label "Uncategorized merged pull requests:"
-
 ## clean		Clean the workspace
 ##
 .PHONY: clean

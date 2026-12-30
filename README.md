@@ -79,7 +79,8 @@ Projects using this SDK:
 
 **ONLY** tagged releases are available at PyPI. So the content of the master may
 not match with the content of the latest release. - Please have a look at the
-release specific READMEs and changelogs.
+release specific READMEs and the
+[release notes](https://github.com/btschwertfeger/python-kraken-sdk/releases).
 
 It is also recommended to _pin the used version_ to avoid unexpected behavior on
 new releases.
@@ -114,7 +115,7 @@ python3 -m pip install python-kraken-sdk
 
 - Spot Trading: https://www.kraken.com/u/security/api
 - Futures Trading: https://futures.kraken.com/trade/settings/api (see _[help](https://docs.futures.kraken.com/#introduction-generate-api-keys)_)
-- Futures Sandbox: https://demo-futures.kraken.com/settings/api
+- Futures Sandbox: no longer available (Kraken retired the demo environment)
 
 ### 3. Start using the provided example scripts
 
@@ -156,7 +157,7 @@ kraken futures --api-key=<api-key> --secret-key=<secret-key> https://futures.kra
 {'result': 'success', 'openPositions': [], 'serverTime': '2024-05-26T07:15:38.91Z'}
 ```
 
-... All endpoints of the Kraken Spot and Futurs API can be accessed like that.
+... All endpoints of the Kraken Spot and Futures API can be accessed like that.
 
 <a name="mcpusage"></a>
 
@@ -177,8 +178,8 @@ claude mcp add kraken --scope user -- kraken-mcp
 Credentials are never tool arguments. Configure them as environment
 variables instead: `KRAKEN_SPOT_API_KEY` / `KRAKEN_SPOT_SECRET_KEY`,
 `KRAKEN_FUTURES_API_KEY` / `KRAKEN_FUTURES_SECRET_KEY`, and optionally
-`KRAKEN_FUTURES_SANDBOX=1` to target the Futures demo environment. Example
-client for Claude Code configuration:
+`KRAKEN_FUTURES_SANDBOX=1` to target the Futures demo environment (currently
+unavailable). Example client for Claude Code configuration:
 
 ```json
 // ~/.claude.json
@@ -214,7 +215,7 @@ the available endpoints and their usage.
 
 ### `SpotClient`
 
-The Spot client provides access to all un-and authenticated endpoints of
+The Spot client provides access to all un- and authenticated endpoints of
 Kraken's Spot API.
 
 ```python
@@ -229,7 +230,7 @@ print(client.request("POST", "/0/private/Balance"))
 The async Spot client allows for asynchronous access to Kraken's Spot API
 endpoints. Below are two examples demonstrating its usage.
 
-Using SpotAsyncClient without a context manager; In this example, the client is
+Using SpotAsyncClient without a context manager. In this example, the client is
 manually closed after the request is made.
 
 ```python
@@ -248,7 +249,7 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-Using SpotAsyncClient as a context manager; This example demonstrates the use of
+Using SpotAsyncClient as a context manager. This example demonstrates the use of
 the context manager, which ensures the client is automatically closed after the
 request is completed.
 
@@ -269,11 +270,11 @@ if __name__ == "__main__":
 
 ### `SpotWSClient` (Websocket API)
 
-Kraken offers two versions of their websocket API (V1 and V2). Since V2 is
-offers more possibilities, is way faster and easier to use, only the never
+Kraken offers two versions of their websocket API (V1 and V2). Since V2
+offers more possibilities, is way faster and easier to use, only the newer
 version is supported by this SDK.
 
-The official documentation for can be found at:
+The official documentation can be found at:
 
 - https://docs.kraken.com/api/docs/guides/global-intro
 - https://docs.kraken.com/websockets-v2
@@ -329,7 +330,7 @@ async def main():
         await client.subscribe(
             params={"channel": "book", "depth": 25, "symbol": ["BTC/USD"]}
         )
-        # wait because unsubscribing is faster than unsubscribing … (just for that example)
+        # wait because unsubscribing is faster than subscribing … (just for that example)
         await asyncio.sleep(3)
         # print(client.active_public_subscriptions) # to list active subscriptions
         await client.unsubscribe(
@@ -337,7 +338,7 @@ async def main():
         )
         # …
 
-        # AS default, the authenticated client starts two websocket connections,
+        # As default, the authenticated client starts two websocket connections,
         # one for authenticated and one for public messages. If there is no need
         # for a public connection, it can be disabled using the ``no_public``
         # parameter.
@@ -410,7 +411,7 @@ For trading or filtering for xStocks assets, the new asset class
 
 # 📍 Futures Clients
 
-The Kraken Spot API can be accessed by executing requests to the endpoints
+The Kraken Futures API can be accessed by executing requests to the endpoints
 directly using the `request` method provided by any client. This is demonstrated
 below.
 
@@ -419,7 +420,7 @@ the available endpoints and their usage.
 
 ### `FuturesClient`
 
-The simple Futures client provides access to all un-and authenticated endpoints.
+The simple Futures client provides access to all un- and authenticated endpoints.
 
 ```python
 from kraken.futures import FuturesClient
@@ -433,7 +434,7 @@ print(client.request("GET", "/derivatives/api/v3/accounts"))
 The async Futures client allows for asynchronous access to Kraken's Futures
 endpoints. Below are two examples demonstrating its usage.
 
-Using FuturesAsyncClient without a context manager; In this example, the client
+Using FuturesAsyncClient without a context manager. In this example, the client
 is manually closed after the request is made.
 
 ```python
@@ -452,7 +453,7 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-Using FuturesAsyncClient as context manager; This example demonstrates the use
+Using FuturesAsyncClient as context manager. This example demonstrates the use
 of the context manager, which ensures the client is automatically closed after
 the request is completed.
 
@@ -540,13 +541,14 @@ if __name__ == "__main__":
 … are welcome - but:
 
 - First check if there is an existing issue or PR that addresses your
-  problem/solution. If not - create one first - before creating a PR.
+  problem/solution. If not, external contributors must create an issue first -
+  before creating a PR - to avoid effort on changes that get rejected anyway.
 - Typo fixes, project configuration, CI, documentation or style/formatting PRs
   will be rejected. Please create an issue for that.
 - PRs must provide a reasonable, easy to understand and maintain solution for an
   existing problem. You may want to propose a solution when creating the issue
   to discuss the approach before creating a PR.
-- Please have a look at [CONTRIBUTION.md](./CONTRIBUTING.md).
+- Please have a look at [CONTRIBUTING.md](./.github/CONTRIBUTING.md).
 
 ---
 
