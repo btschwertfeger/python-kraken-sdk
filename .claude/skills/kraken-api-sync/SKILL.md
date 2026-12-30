@@ -147,8 +147,16 @@ You hold no API keys. CI runs the private tests; read their results on the pull
 request.
 
 Every issue and pull request links the changelog entry and the relevant
-documentation page. A pull request body says what Kraken changed, what the SDK
-does now, and what you verified. Mark it ready for review. The owner merges.
+documentation page.
+
+A pull request body is short, focused and precise, for a reader who has not seen
+the diff. In plain words it says what changes for users of the SDK and why that
+is necessary, then links the sources, and states in one line what you verified
+and what stays unverified. Code, file lists and method-by-method accounts stay in
+the diff. This replaces the body layout in `AGENTS.md` and the pull request
+template.
+
+Mark it ready for review. The owner merges.
 
 The repository is public, so commit messages, issues, pull request bodies and
 comments carry no `claude.ai/code/session_` links. Remove any that the tooling
