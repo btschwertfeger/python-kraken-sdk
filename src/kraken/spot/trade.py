@@ -108,7 +108,7 @@ class Trade(SpotClient):
         If the traded asset is a tokenized asset, `extra_params` must contain
         the key `"asset_class"` with value `"tokenized_asset"`.
 
-        - https://docs.kraken.com/api/docs/rest-api/add-order
+        - https://docs.kraken.com/api-reference/trading/add-order
 
         :param ordertype: The kind of the order, one of: ``market``, ``limit``,
             ``iceberg``, ``stop-loss``, ``take-profit``, ``stop-loss-limit``,
@@ -442,7 +442,7 @@ class Trade(SpotClient):
         Requires the ``Create and modify orders`` permission in
         the API key settings.
 
-        - https://docs.kraken.com/api/docs/rest-api/add-order-batch
+        - https://docs.kraken.com/api-reference/trading/add-order-batch
 
         :param orders: Dictionary of order objects (see the referenced Kraken documentation for more information)
         :type orders: list[dict]
@@ -529,7 +529,7 @@ class Trade(SpotClient):
         Requires the ``Create and modify orders`` and ``Cancel & close orders``
         permissions in the API key settings.
 
-        - https://docs.kraken.com/api/docs/rest-api/amend-order
+        - https://docs.kraken.com/api-reference/trading/amend-order
 
         :param txid: The txid of the order to amend
         :type txid: str, optional
@@ -618,7 +618,7 @@ class Trade(SpotClient):
         Requires the ``Create and modify orders`` permission in the API key
         settings.
 
-        - https://docs.kraken.com/api/docs/rest-api/edit-order
+        - https://docs.kraken.com/api-reference/trading/edit-order
 
         :param txid: The txid of the order to edit
         :type txid: str
@@ -720,7 +720,7 @@ class Trade(SpotClient):
         Requires the ``Cancel/close orders`` permission in
         the API key settings.
 
-        - https://docs.kraken.com/api/docs/rest-api/cancel-order
+        - https://docs.kraken.com/api-reference/trading/cancel-order
 
         :param txid: Transaction id or user reference id to cancel
         :type txid: str | int, optional
@@ -761,7 +761,7 @@ class Trade(SpotClient):
         Requires the ``Cancel/close orders`` permission in
         the API key settings.
 
-        - https://docs.kraken.com/api/docs/rest-api/cancel-all-orders
+        - https://docs.kraken.com/api-reference/trading/cancel-all-orders
 
         :return: Success or failure - Number of closed orders
         :rtype: dict
@@ -793,7 +793,7 @@ class Trade(SpotClient):
         Requires the ``Create and modify orders`` permission in
         the API key settings.
 
-        - https://docs.kraken.com/api/docs/rest-api/cancel-all-orders-after
+        - https://docs.kraken.com/api-reference/trading/cancel-all-orders-after-x
 
         :param timeout: Optional The timeout in seconds, deactivate by passing the default: ``0``
         :type timeout: int, optional
@@ -831,7 +831,7 @@ class Trade(SpotClient):
         Requires the ``Cancel/close orders`` permission in
         the API key settings.
 
-        - https://docs.kraken.com/api/docs/rest-api/cancel-order-batch
+        - https://docs.kraken.com/api-reference/trading/cancel-order-batch
 
         :param orders: List of orders to cancel
         :type orders: list[str | int]

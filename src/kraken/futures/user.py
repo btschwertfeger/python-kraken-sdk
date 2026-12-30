@@ -87,7 +87,7 @@ class User(FuturesClient):
         Requires at least the ``General API - Read Only`` permission in the API
         key settings.
 
-        - https://docs.kraken.com/api/docs/futures-api/trading/get-accounts
+        - https://docs.kraken.com/api-reference/account-information/get-wallets
 
         :return: Information about the current balances of the user
         :rtype: dict
@@ -181,7 +181,7 @@ class User(FuturesClient):
         Requires at least the ``General API - Read Only`` permission in the API
         key settings.
 
-        - https://docs.kraken.com/api/docs/futures-api/trading/list-subaccounts
+        - https://docs.kraken.com/api-reference/subaccounts/get-subaccounts
 
         :return: Information about the user owned subaccounts
         :rtype: dict
@@ -219,7 +219,7 @@ class User(FuturesClient):
         Requires at least the ``General API - Read Only`` permission in the API
         key settings.
 
-        - https://docs.kraken.com/api/docs/futures-api/trading/get-unwind-queue
+        - https://docs.kraken.com/api-reference/account-information/get-position-percentile-of-unwind-queue
 
         :return: Information about unwind queue
         :rtype: dict
@@ -257,7 +257,7 @@ class User(FuturesClient):
         Requires at least the ``General API - Read Only`` permission in the API
         key settings.
 
-        - https://docs.kraken.com/api/docs/futures-api/trading/get-notifications
+        - https://docs.kraken.com/api-reference/general/get-notifications
 
         :return: Notifications
         :rtype: dict
@@ -305,7 +305,7 @@ class User(FuturesClient):
         Requires at least the ``General API - Read Only`` permission in the API
         key settings.
 
-        - https://docs.kraken.com/api/docs/futures-api/history/account-log
+        - https://docs.kraken.com/api-reference/account-history/get-account-log
 
         :param before: Filter to only return results before a specific timestamp
             or date
@@ -397,7 +397,7 @@ class User(FuturesClient):
         Requires at least the ``General API - Read Only`` permission in the API
         key settings.
 
-        - https://docs.kraken.com/api/docs/futures-api/history/account-log-csv
+        - https://docs.kraken.com/api-reference/account-history/account-log-csv
 
         .. code-block:: python
             :linenos:
@@ -491,7 +491,7 @@ class User(FuturesClient):
         Requires at least the ``General API - Read Only`` permission in the API
         key settings.
 
-        - https://docs.kraken.com/api/docs/futures-api/history/get-execution-events
+        - https://docs.kraken.com/api-reference/account-history/get-execution-events
 
         (If you are facing some timeout error, just set the clients attribute
         ``TIMEOUT`` temporarily to the desired amount in seconds.)
@@ -621,7 +621,7 @@ class User(FuturesClient):
         Requires at least the ``General API - Read Only`` permission in the API
         key settings.
 
-        - https://docs.kraken.com/api/docs/futures-api/history/get-order-events
+        - https://docs.kraken.com/api-reference/account-history/get-order-events
 
         :param before: Filter by time
         :type before: int, optional
@@ -702,7 +702,7 @@ class User(FuturesClient):
         Requires at least the ``General API - Read Only`` permission in the API
         key settings.
 
-        - https://docs.kraken.com/api/docs/futures-api/history/get-trigger-events
+        - https://docs.kraken.com/api-reference/account-history/get-trigger-events
 
         :param before: Filter by time
         :type before: int, optional
@@ -789,7 +789,7 @@ class User(FuturesClient):
         Requires at least the ``General API - Read Only`` permission in the API
         key settings.
 
-        - https://docs.kraken.com/api/docs/futures-api/trading/get-open-positions
+        - https://docs.kraken.com/api-reference/account-information/get-open-positions
 
         :return: Information about the open positions
         :rtype: dict
@@ -834,7 +834,7 @@ class User(FuturesClient):
         Requires at least the ``General API - Read Only`` permission in the API
         key settings.
 
-        - https://docs.kraken.com/api/docs/futures-api/trading/get-open-orders
+        - https://docs.kraken.com/api-reference/order-management/get-open-orders
 
         :return: The open futures positions/orders
         :rtype: dict
@@ -928,7 +928,7 @@ class User(FuturesClient):
         This endpoint is only available for institutional clients and is not
         tested so far and results in ``KrakenAuthenticationError``.
 
-        - https://docs.kraken.com/api/docs/futures-api/trading/get-subaccount-trading-capability
+        - https://docs.kraken.com/api-reference/subaccounts/check-subaccount-trading-status
 
         :return: The open futures positions/orders
         :rtype: dict
@@ -969,7 +969,7 @@ class User(FuturesClient):
         This endpoint is only available for institutional clients and is not
         tested so far and always results in ``INTERNAL_SERVER_ERROR``.
 
-        - https://docs.kraken.com/api/docs/futures-api/trading/update-subaccount-trading-capability
+        - https://docs.kraken.com/api-reference/subaccounts/update-subaccount-trading-status
 
         :return: The open futures positions/orders
         :rtype: dict
