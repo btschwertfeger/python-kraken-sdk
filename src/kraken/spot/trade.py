@@ -18,6 +18,7 @@ from typing import Self
 
 from kraken.base_api import SpotClient, defined, ensure_string
 from kraken.spot.market import Market
+from kraken.utils.utils import deprecated
 
 _CONDITIONAL_CLOSE_DEPRECATION = (
     "Kraken decommissions conditional close orders on 1 February 2027. Use the"
@@ -633,6 +634,10 @@ class Trade(SpotClient):
             extra_params=extra_params,
         )
 
+    @deprecated(
+        "The 'edit_order' function uses Kraken's 'EditOrder' endpoint, which is"
+        " decommissioned on 1 February 2027. Use 'amend_order' instead.",
+    )
     @ensure_string("oflags")
     def edit_order(  # pylint: disable=too-many-arguments # noqa: PLR0913, PLR0917
         self: Trade,
@@ -651,6 +656,12 @@ class Trade(SpotClient):
         extra_params: dict | None = None,
     ) -> dict:
         """
+        .. deprecated::
+            Kraken decommissions the ``EditOrder`` endpoint on 1 February 2027.
+            Use :func:`kraken.spot.Trade.amend_order` instead, see `order amends
+            <https://docs.kraken.com/exchange/guides/general/amends>`_ for how
+            amends differ from edits.
+
         Edit an open order.
 
         Requires the ``Create and modify orders`` permission in the API key

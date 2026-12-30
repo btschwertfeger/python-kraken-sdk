@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import warnings
 from typing import TYPE_CHECKING, Any
 
 from kraken.base_api import defined
@@ -418,6 +419,14 @@ class SpotWSClient(SpotWSClientBase):
                 "The message must contain the ``method`` key with a valid string!",
             )
 
+        if message["method"] == "edit_order":
+            warnings.warn(
+                "Kraken decommissions the 'edit_order' method on 1 February 2027."
+                " Use 'amend_order' instead.",
+                category=DeprecationWarning,
+                stacklevel=2,
+            )
+
         # includes also unsubscribe
         if "subscribe" in message["method"]:
             if not message.get("params") or not isinstance(message["params"], dict):
@@ -618,6 +627,10 @@ class SpotWSClient(SpotWSClientBase):
         - `batch_order <https://docs.kraken.com/exchange/api-reference/spot-websocket-v2/batch_add>`_
         - `batch_cancel <https://docs.kraken.com/exchange/api-reference/spot-websocket-v2/batch_cancel>`_
         - `edit_order <https://docs.kraken.com/exchange/api-reference/spot-websocket-v2/edit_order>`_
+
+        .. deprecated::
+            Kraken decommissions ``edit_order`` on 1 February 2027. Use
+            ``amend_order`` instead.
 
         :return: List of available methods
         :rtype: list[str]
