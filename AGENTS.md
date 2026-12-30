@@ -38,7 +38,9 @@ websocket internals, CLI, MCP). Some files mix both. Authenticated
 tests read credentials from environment variables (`SPOT_API_KEY`,
 `SPOT_SECRET_KEY`, `XSTOCKS_API_KEY`/`XSTOCKS_SECRET_KEY`/`XSTOCKS_API_URL`,
 and the Futures equivalents) via the `conftest.py` fixtures; they are skipped /
-fail without valid keys. `asyncio_mode = auto`.
+fail without valid keys. Kraken retired the Futures demo environment
+(`sandbox=True`), so the Futures trade tests are skipped and
+`test_demo_api_available` xfails until it returns. `asyncio_mode = auto`.
 
 ## Architecture
 

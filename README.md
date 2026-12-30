@@ -115,7 +115,7 @@ python3 -m pip install python-kraken-sdk
 
 - Spot Trading: https://www.kraken.com/u/security/api
 - Futures Trading: https://futures.kraken.com/trade/settings/api (see _[help](https://docs.futures.kraken.com/#introduction-generate-api-keys)_)
-- Futures Sandbox: https://demo-futures.kraken.com/settings/api
+- Futures Sandbox: no longer available (Kraken retired the demo environment)
 
 ### 3. Start using the provided example scripts
 
@@ -178,8 +178,8 @@ claude mcp add kraken --scope user -- kraken-mcp
 Credentials are never tool arguments. Configure them as environment
 variables instead: `KRAKEN_SPOT_API_KEY` / `KRAKEN_SPOT_SECRET_KEY`,
 `KRAKEN_FUTURES_API_KEY` / `KRAKEN_FUTURES_SECRET_KEY`, and optionally
-`KRAKEN_FUTURES_SANDBOX=1` to target the Futures demo environment. Example
-client for Claude Code configuration:
+`KRAKEN_FUTURES_SANDBOX=1` to target the Futures demo environment (currently
+unavailable). Example client for Claude Code configuration:
 
 ```json
 // ~/.claude.json

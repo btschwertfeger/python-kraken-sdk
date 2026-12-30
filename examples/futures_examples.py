@@ -11,6 +11,9 @@
 """
 Module that implements *some* examples for the Kraken Futures REST clients
 usage.
+
+Note: Kraken retired the Futures demo environment that ``sandbox=True`` points
+to, so the private examples below currently cannot run against it.
 """
 
 import logging
