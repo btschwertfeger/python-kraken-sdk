@@ -10,7 +10,7 @@ approachable and respectable.
 If you have any questions, comments, suggestions or general topics, please feel
 free to open or join a thread at
 [python-kraken-sdk/discussions](https://github.com/btschwertfeger/python-kraken-sdk/discussions).
-We are looking forward to nice conversations, strategy exchange and an knowledge
+We are looking forward to nice conversations, strategy exchange and a knowledge
 transfer!
 
 ## Getting started 🚀
@@ -54,7 +54,7 @@ python-kraken-sdk~$: pre-commit install
 
 3. Create a new branch and start implementing your changes.
 
-   In the project provides a `Makefile` which offers many shortcuts to execute
+   The project provides a `Makefile` which offers many shortcuts to execute
    different commands. For example, you can use `make test` to run all unit
    tests or `make build` to build the package. `make dev` installs the
    python-kraken-sdk in editable state into the current environment. However,
@@ -75,7 +75,7 @@ When you're finished with the changes, create a pull request.
   addressed.
 - Don't forget to link PR to an issue or create one to link if there is no
   existing issue.
-- You may asked for changes to be made before a PR can be merged, either using
+- You may be asked for changes to be made before a PR can be merged, either using
   _suggested changes_ or pull request _comments_. You can make any other changes
   in your fork, then commit them to your branch.
 - As you update your PR and apply changes, mark each conversation as resolved.

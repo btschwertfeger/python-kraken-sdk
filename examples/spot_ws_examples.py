@@ -90,7 +90,7 @@ async def main() -> None:
         )
         await client.subscribe(params={"channel": "trade", "symbol": ["BTC/USD"]})
 
-        # wait because unsubscribing is faster than unsubscribing ... (just for that example)
+        # wait because unsubscribing is faster than subscribing ... (just for that example)
         await asyncio.sleep(3)
         # print(client.active_public_subscriptions) # … to list active subscriptions
         await client.unsubscribe(
