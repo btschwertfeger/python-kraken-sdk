@@ -150,6 +150,10 @@ Every issue and pull request links the changelog entry and the relevant
 documentation page. A pull request body says what Kraken changed, what the SDK
 does now, and what you verified. Mark it ready for review. The owner merges.
 
+The repository is public, so commit messages, issues, pull request bodies and
+comments carry no `claude.ai/code/session_` links. Remove any that the tooling
+adds.
+
 ## 5. Report
 
 End with the pull requests and issues created or planned (title, milestone,
