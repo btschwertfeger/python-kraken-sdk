@@ -13,10 +13,14 @@ from __future__ import annotations
 
 from asyncio import run as asyncio_run
 from asyncio import sleep as async_sleep
+from json import loads
 from typing import Self
+from unittest import mock
 
 import pytest
 
+from kraken.exceptions import KrakenAuthenticationError
+from kraken.spot import SpotWSClient
 from kraken.spot.websocket import SpotWSClientBase
 
 
@@ -60,3 +64,38 @@ class TestSpotWebSocketInternals:
 
         asyncio_run(run())
         assert "Received message but no callback is defined!" in caplog.text
+
+    @pytest.mark.parametrize("method", ["add_group", "cancel_group"])
+    def test_group_methods_use_private_connection(self: Self, method: str) -> None:
+        """
+        Checks that the group order methods are sent over the authenticated
+        connection together with the websocket token.
+        """
+
+        async def run() -> None:
+            client = SpotWSClient(key="key", secret="secret", no_public=True)
+            socket = mock.AsyncMock()
+            client._priv_conn.socket = socket
+            client._priv_conn.ws_conn_details = {"token": "token"}
+
+            await client.send_message(message={"method": method, "params": {}})
+
+            assert loads(socket.send.call_args.args[0]) == {
+                "method": method,
+                "params": {"token": "token"},
+            }
+            await client.close()
+
+        asyncio_run(run())
+
+    @pytest.mark.parametrize("method", ["add_group", "cancel_group"])
+    def test_group_methods_require_authentication(self: Self, method: str) -> None:
+        """Checks that the group order methods need an authenticated client."""
+
+        async def run() -> None:
+            client = SpotWSClient()
+            with pytest.raises(KrakenAuthenticationError):
+                await client.send_message(message={"method": method, "params": {}})
+            await client.close()
+
+        asyncio_run(run())
