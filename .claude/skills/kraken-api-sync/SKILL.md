@@ -119,7 +119,8 @@ Done when every entry in the window has a verdict.
 First look after your open pull requests, those with a `claude/api-sync-` branch
 in this repository. Address unanswered review comments, fix checks that your
 change broke and merge `master` into a branch that conflicts with it, pushing to
-the same branch. For a check that fails for another reason, comment once.
+the same branch. A queued or cancelled check is not a failure and needs no
+action. For a check that fails for another reason, comment once.
 
 Then create issues, so that pull requests can reference them. A pull request
 says `Refs #n` for a removal issue, which stays open until the removal, and
@@ -148,6 +149,10 @@ request.
 Every issue and pull request links the changelog entry and the relevant
 documentation page. A pull request body says what Kraken changed, what the SDK
 does now, and what you verified. Mark it ready for review. The owner merges.
+
+The repository is public, so commit messages, issues, pull request bodies and
+comments carry no `claude.ai/code/session_` links. Remove any that the tooling
+adds.
 
 ## 5. Report
 
