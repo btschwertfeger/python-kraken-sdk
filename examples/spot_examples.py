@@ -114,11 +114,6 @@ def trade_examples() -> None:
         trade.create_order_batch(
             orders=[
                 {
-                    "close": {
-                        "ordertype": "stop-loss-limit",
-                        "price": 120,
-                        "price2": 110,
-                    },
                     "ordertype": "limit",
                     "price": 140,
                     "price2": 130,

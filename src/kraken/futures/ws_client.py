@@ -39,7 +39,7 @@ class FuturesWSClient(FuturesAsyncClient):
     Kraken API. If this has changed and is not implemented yet, please open an
     issue at https://github.com/btschwertfeger/python-kraken-sdk/issues
 
-    - https://docs.kraken.com/api/docs/guides/futures-websockets
+    - https://docs.kraken.com/exchange/guides/futures/websockets
 
     :param key: The Kraken Futures API key to access private endpoints
     :type key: str, optional
@@ -229,7 +229,7 @@ class FuturesWSClient(FuturesAsyncClient):
         Subscribe to a Futures websocket channel/feed. For some feeds
         authentication is required.
 
-        - https://docs.kraken.com/api/docs/guides/futures-websockets
+        - https://docs.kraken.com/exchange/guides/futures/websockets
 
         :param feed: The websocket feed/channel to subscribe to
         :type feed: str
@@ -288,7 +288,7 @@ class FuturesWSClient(FuturesAsyncClient):
         Subscribe to a Futures websocket channel/feed. For some feeds
         authentication is required.
 
-        - https://docs.kraken.com/api/docs/guides/futures-websockets
+        - https://docs.kraken.com/exchange/guides/futures/websockets
 
         :param feed: The websocket feed/channel to unsubscribe from
         :type feed: str

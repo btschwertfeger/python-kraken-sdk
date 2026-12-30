@@ -81,7 +81,7 @@ class Market(SpotClient):
         Get information about one or more assets. If ``assets`` is not
         specified, all assets will be returned.
 
-        - https://docs.kraken.com/api/docs/rest-api/get-asset-info
+        - https://docs.kraken.com/api-reference/market-data/get-asset-info
 
         This function uses caching. Run ``get_assets.cache_clear()`` to clear.
 
@@ -156,7 +156,7 @@ class Market(SpotClient):
         Get information about a single or multiple asset/currency pair(s). If
         ``pair`` is left blank, all currency pairs will be returned.
 
-        - https://docs.kraken.com/api/docs/rest-api/get-tradable-asset-pairs
+        - https://docs.kraken.com/api-reference/market-data/get-tradable-asset-pairs
 
         This function uses caching. Run ``get_asset_pairs.cache_clear()`` to
         clear.
@@ -239,7 +239,7 @@ class Market(SpotClient):
         Returns all tickers if pair is not specified - else just the ticker of
         the ``pair``. Multiple pairs can be specified.
 
-        - https://docs.kraken.com/api/docs/rest-api/get-ticker-information
+        - https://docs.kraken.com/api-reference/market-data/get-ticker-information
 
         :param pair: Filter by pair(s)
         :type pair: str | list[str], optional
@@ -290,7 +290,7 @@ class Market(SpotClient):
         Get the open, high, low, and close data for a specific trading pair.
         Returns at max 720 time steps per request.
 
-        - https://docs.kraken.com/api/docs/rest-api/get-ohlc-data
+        - https://docs.kraken.com/api-reference/market-data/get-ohlc-data
 
         :param pair: The pair to get the ohlc from
         :type pair: str
@@ -343,7 +343,7 @@ class Market(SpotClient):
         """
         Get the current orderbook of a specified trading pair.
 
-        - https://docs.kraken.com/api/docs/rest-api/get-order-book
+        - https://docs.kraken.com/api-reference/market-data/get-order-book
 
         :param pair: The pair to get the orderbook from
         :type pair: str
@@ -392,7 +392,7 @@ class Market(SpotClient):
         """
         Get the latest trades for a specific trading pair (up to 1000).
 
-        - https://docs.kraken.com/api/docs/rest-api/get-recent-trades
+        - https://docs.kraken.com/api-reference/market-data/get-recent-trades
 
         :param pair: Pair to get the recent trades
         :type pair: str
@@ -442,7 +442,7 @@ class Market(SpotClient):
         """
         Get the latest spreads for a specific trading pair.
 
-        - https://docs.kraken.com/api/docs/rest-api/get-recent-spreads
+        - https://docs.kraken.com/api-reference/market-data/get-recent-spreads
 
         :param pair: Pair to get the recent spreads
         :type pair: str
@@ -485,7 +485,7 @@ class Market(SpotClient):
         """
         Returns the system status of the Kraken Spot API.
 
-        - https://docs.kraken.com/api/docs/rest-api/get-system-status
+        - https://docs.kraken.com/api-reference/market-data/get-system-status
 
         :return: Success or failure
         :rtype: dict
