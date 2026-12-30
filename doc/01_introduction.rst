@@ -119,6 +119,6 @@ on new releases.
 -------------
 
 - https://python-kraken-sdk.readthedocs.io/en/stable
-- https://docs.kraken.com/api/
-- https://docs.kraken.com/api/docs/guides/global-intro
+- https://docs.kraken.com/
+- https://docs.kraken.com/exchange/guides/overview
 - https://support.kraken.com/hc/en-us/sections/360012894412-Futures-API

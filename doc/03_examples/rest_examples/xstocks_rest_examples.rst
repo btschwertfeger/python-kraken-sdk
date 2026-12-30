@@ -18,7 +18,7 @@ trading xStocks.
 For questions, feedback, additions, suggestions for improvement or problems
 `python-kraken-sdk/discussions`_ or `python-kraken-sdk/issues`_ may be helpful.
 
-See https://docs.kraken.com/api/docs/guides/global-intro for information about
+See https://docs.kraken.com/exchange/guides/overview for information about
 the available endpoints and their usage.
 
 .. literalinclude:: ../../../examples/xstocks_examples.py

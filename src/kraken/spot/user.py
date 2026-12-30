@@ -82,7 +82,7 @@ class User(SpotClient):
 
         Requires the ``Query funds`` permission in the API key settings.
 
-        - https://docs.kraken.com/api/docs/rest-api/get-account-balance
+        - https://docs.kraken.com/api-reference/account-data/get-account-balance
 
         .. code-block:: python
             :linenos:
@@ -119,7 +119,7 @@ class User(SpotClient):
 
         Requires the ``Query funds`` permission in the API key settings.
 
-        - https://docs.kraken.com/api/docs/rest-api/get-extended-balance
+        - https://docs.kraken.com/api-reference/account-data/get-extended-balance
 
         :return: Dictionary containing the ``currency`` as keys, that hold a
             dictionary containing the ``balance`` key holding the actual balance
@@ -211,7 +211,7 @@ class User(SpotClient):
         Requires the ``Query funds``, ``Query open orders & trades``, and
         ``Query closed orders & trades`` permissions in the API key settings.
 
-        - https://docs.kraken.com/api/docs/rest-api/get-trade-balance
+        - https://docs.kraken.com/api-reference/account-data/get-trade-balance
 
         :param asset: The base asset to determine the balances (default:
             ``ZUSD``)
@@ -260,7 +260,7 @@ class User(SpotClient):
         Requires the ``Query open orders & trades`` permission in the API key
         settings.
 
-        - https://docs.kraken.com/api/docs/rest-api/get-open-orders
+        - https://docs.kraken.com/api-reference/account-data/get-open-orders
 
         :param userref: Filter the results by user reference id
         :type userref: int, optional
@@ -343,7 +343,7 @@ class User(SpotClient):
         Requires the ``Query closed orders & trades`` permission in the API key
         settings.
 
-        - https://docs.kraken.com/api/docs/rest-api/get-closed-orders
+        - https://docs.kraken.com/api-reference/account-data/get-closed-orders
 
         :param userref: Filter the results by user reference id
         :type userref: int, optional
@@ -441,7 +441,7 @@ class User(SpotClient):
         Requires the ``Query open orders & trades`` and ``Query closed orders &
         trades`` permissions in the API key settings.
 
-        - https://docs.kraken.com/api/docs/rest-api/get-orders-info
+        - https://docs.kraken.com/api-reference/account-data/query-orders-info
 
         :param txid: A transaction id of a specific order, a list of txids or a
             string containing a comma delimited list of txids
@@ -550,7 +550,7 @@ class User(SpotClient):
         Requires the ``Query open orders & trades`` and ``Query closed orders &
         trades`` permissions in the API key settings.
 
-        - https://docs.kraken.com/api/docs/rest-api/get-order-amends
+        - https://docs.kraken.com/api-reference/account-data/get-order-amends
 
         :param order_id: The ``order_id`` to filter for.
         :type txid: str
@@ -592,7 +592,7 @@ class User(SpotClient):
         Requires the ``Query closed orders & trades`` permission in the API key
         settings.
 
-        - https://docs.kraken.com/api/docs/rest-api/get-trade-history
+        - https://docs.kraken.com/api-reference/account-data/get-trades-history
 
         :param type_: Filter by type of trade, one of: ``all``, ``any
             position``, ``closed position``, ``closing position``, and ``no
@@ -677,7 +677,7 @@ class User(SpotClient):
         Requires the ``Query open orders & trades`` and ``Query closed orders &
         trades`` permission in the API key settings.
 
-        - https://docs.kraken.com/api/docs/rest-api/get-trades-info
+        - https://docs.kraken.com/api-reference/account-data/query-trades-info
 
         :param txid: txid or list of txids or comma delimited list of txids as
             string
@@ -737,7 +737,7 @@ class User(SpotClient):
         Requires the ``Query open orders & trades`` permission in the API key
         settings.
 
-        - https://docs.kraken.com/api/docs/rest-api/get-open-positions
+        - https://docs.kraken.com/api-reference/account-data/get-open-positions
 
         :param txid: Filter by txid or list of txids or comma delimited list of
             txids as string
@@ -809,7 +809,7 @@ class User(SpotClient):
         Requires the ``Query funds`` and ``Query ledger entries`` permissions in
         the API key settings.
 
-        - https://docs.kraken.com/api/docs/rest-api/get-ledgers
+        - https://docs.kraken.com/api-reference/account-data/get-ledgers-info
 
         :param asset: The asset(s) to filter for (default: ``all``)
         :type asset: str | list[str]
@@ -880,7 +880,7 @@ class User(SpotClient):
         Requires the ``Query funds`` and ``Query ledger entries`` permissions in
         the API key settings.
 
-        - https://docs.kraken.com/api/docs/rest-api/get-ledgers-info
+        - https://docs.kraken.com/api-reference/account-data/query-ledgers
 
         :param id_: Ledger id as string, list of strings, or comma delimited
             list of ledger ids as string
@@ -930,7 +930,7 @@ class User(SpotClient):
 
         Requires the ``Query funds`` permission in the API key settings.
 
-        - https://docs.kraken.com/api/docs/rest-api/get-trade-volume
+        - https://docs.kraken.com/api-reference/account-data/get-trade-volume
 
         :param pair: Asset pair, list of asset pairs, or comma delimited list
             (as string) of asset pairs to filter. For non-forex asset classes
@@ -1034,7 +1034,7 @@ class User(SpotClient):
                 f"`fee_info={fee_info}` has no effect: Kraken now derives fee"
                 " inclusion from `pair` alone, treating `fee_info` as a legacy"
                 " no-op parameter. It will be removed in a future release. See"
-                " https://docs.kraken.com/api/docs/rest-api/get-trade-volume",
+                " https://docs.kraken.com/api-reference/account-data/get-trade-volume",
                 category=DeprecationWarning,
                 stacklevel=3,
             )
@@ -1087,7 +1087,7 @@ class User(SpotClient):
         closed orders & trades`` must be set. For exporting ledgers the ``Query
         funds`` and ``Query ledger entries`` must be set.
 
-        - https://docs.kraken.com/api/docs/rest-api/add-export
+        - https://docs.kraken.com/api-reference/account-data/request-export-report
 
         :param report: Kind of report, one of: ``trades`` and ``ledgers``
         :type report: str
@@ -1151,7 +1151,7 @@ class User(SpotClient):
         closed orders & trades`` must be set. For exporting ledgers the ``Query
         funds`` and ``Query ledger entries`` must be set.
 
-        - https://docs.kraken.com/api/docs/rest-api/export-status
+        - https://docs.kraken.com/api-reference/account-data/get-export-report-status
 
         :param report: Kind of report, one of: ``trades``, ``ledgers``
         :type report: str
@@ -1215,7 +1215,7 @@ class User(SpotClient):
         closed orders & trades`` must be set. For exporting ledgers the ``Query
         funds`` and ``Query ledger entries`` must be set.
 
-        - https://docs.kraken.com/api/docs/rest-api/retrieve-export
+        - https://docs.kraken.com/api-reference/account-data/retrieve-data-export
 
         :param id_: Id of the report that was requested
         :type id_: str
@@ -1265,7 +1265,7 @@ class User(SpotClient):
         closed orders & trades`` must be set. For exporting ledgers the ``Query
         funds`` and ``Query ledger entries`` must be set.
 
-        - https://docs.kraken.com/api/docs/rest-api/remove-export
+        - https://docs.kraken.com/api-reference/account-data/delete-export-report
 
         :param id_: The id of the report
         :type id_: str
@@ -1302,7 +1302,7 @@ class User(SpotClient):
         Create a subaccount for trading. This is currently *only available for
         institutional clients*.
 
-        - https://docs.kraken.com/api/docs/rest-api/create-subaccount
+        - https://docs.kraken.com/api-reference/subaccounts/create-subaccount
 
         :param username: The username for the new subaccount
         :type username: str
@@ -1341,7 +1341,7 @@ class User(SpotClient):
         available for institutional clients and must be called by the master
         account*.
 
-        - https://docs.kraken.com/api/docs/rest-api/account-transfer
+        - https://docs.kraken.com/api-reference/subaccounts/account-transfer
 
         :param asset: The asset to transfer
         :type asset: str
