@@ -21,6 +21,12 @@ class Earn(SpotClient):
     Class that implements the Kraken Spot Earn client. Currently there are no
     earn endpoints that could be accesses without authentication.
 
+    .. note::
+
+        This class is kept for backward compatibility. It receives bug fixes
+        and Kraken-driven deprecations only. Use
+        :func:`kraken.base_api.SpotClient.request` for new endpoints and parameters.
+
     :param key: Spot API public key (default: ``""``)
     :type key: str, optional
     :param secret: Spot API secret key (default: ``""``)

@@ -11,6 +11,15 @@
 Spot REST Clients
 ==================
 
+The :func:`kraken.base_api.SpotClient.request` method reaches every endpoint and
+parameter of the Spot REST API. Look them up in Kraken's
+`API documentation <https://docs.kraken.com/api/>`__ or the
+`Spot REST OpenAPI specification <https://docs.kraken.com/openapi/spot-rest.yaml>`__.
+
+The named clients (``User``, ``Market``, ``Trade``, ``Funding``, ``Earn``) are
+kept for backward compatibility. They receive bug fixes and Kraken-driven
+deprecations only.
+
 .. autoclass:: kraken.base_api.SpotClient
    :members:
    :show-inheritance:

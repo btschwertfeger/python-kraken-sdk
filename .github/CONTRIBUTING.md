@@ -30,6 +30,10 @@ to create a new
 no similar one listed among the existing ones. Also, for any features that are
 missing, this is the right place to request them.
 
+New REST endpoints and parameters need no new method: use `request` as described
+in the [README](https://github.com/btschwertfeger/python-kraken-sdk#considerations).
+The named REST clients are kept for backward compatibility.
+
 #### Solve an issue
 
 Scan through our [existing issues](https://github.com/btschwertfeger/python-kraken-sdk/issues)

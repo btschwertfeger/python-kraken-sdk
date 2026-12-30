@@ -26,6 +26,12 @@ class User(SpotClient):
 
     Requires the ``Query funds`` permission in the API key settings.
 
+    .. note::
+
+        This class is kept for backward compatibility. It receives bug fixes
+        and Kraken-driven deprecations only. Use
+        :func:`kraken.base_api.SpotClient.request` for new endpoints and parameters.
+
     :param key: Spot API public key (default: ``""``)
     :type key: str, optional
     :param secret: Spot API secret key (default: ``""``)
