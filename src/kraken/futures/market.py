@@ -14,8 +14,9 @@ from __future__ import annotations
 from functools import lru_cache
 from typing import Self
 
+from typing_extensions import deprecated
+
 from kraken.base_api import FuturesClient, defined, ensure_string
-from kraken.utils.utils import deprecated
 
 
 class Market(FuturesClient):

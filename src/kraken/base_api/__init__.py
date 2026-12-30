@@ -22,14 +22,13 @@ from uuid import uuid1
 
 import aiohttp
 import requests
+from typing_extensions import deprecated
 
 from kraken.exceptions import _get_exception
 
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable, Coroutine
     from typing import Final
-
-from kraken.utils.utils import deprecated
 
 
 def defined(value: Any) -> bool:  # noqa: ANN401

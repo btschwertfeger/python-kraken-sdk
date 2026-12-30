@@ -18,6 +18,8 @@ from asyncio import sleep as async_sleep
 from copy import deepcopy
 from typing import TYPE_CHECKING, Self
 
+from typing_extensions import deprecated
+
 from kraken.base_api import FuturesAsyncClient
 from kraken.exceptions import KrakenAuthenticationError
 from kraken.futures.websocket import ConnectFuturesWebsocket
@@ -25,7 +27,6 @@ from kraken.futures.websocket import ConnectFuturesWebsocket
 if TYPE_CHECKING:
     from collections.abc import Callable
     from typing import Any
-from kraken.utils.utils import deprecated
 
 LOG: logging.Logger = logging.getLogger(__name__)
 

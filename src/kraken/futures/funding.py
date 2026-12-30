@@ -12,8 +12,9 @@ from __future__ import annotations
 
 from typing import Self
 
+from typing_extensions import deprecated
+
 from kraken.base_api import FuturesClient
-from kraken.utils.utils import deprecated
 
 
 class Funding(FuturesClient):
