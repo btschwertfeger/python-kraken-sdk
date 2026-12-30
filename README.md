@@ -541,13 +541,14 @@ if __name__ == "__main__":
 … are welcome - but:
 
 - First check if there is an existing issue or PR that addresses your
-  problem/solution. If not - create one first - before creating a PR.
+  problem/solution. If not, external contributors must create an issue first -
+  before creating a PR - to avoid effort on changes that get rejected anyway.
 - Typo fixes, project configuration, CI, documentation or style/formatting PRs
   will be rejected. Please create an issue for that.
 - PRs must provide a reasonable, easy to understand and maintain solution for an
   existing problem. You may want to propose a solution when creating the issue
   to discuss the approach before creating a PR.
-- Please have a look at [CONTRIBUTION.md](./CONTRIBUTING.md).
+- Please have a look at [CONTRIBUTING.md](./.github/CONTRIBUTING.md).
 
 ---
 

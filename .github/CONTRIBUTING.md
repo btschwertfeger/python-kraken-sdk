@@ -64,14 +64,14 @@ python-kraken-sdk~$: pre-commit install
 
 Once you're happy or reached some minor goal - commit the changes. Please take
 care to address **all** requirements of the [self-review
-checklist](./.github/self-review.md) before creating a PR to speed up the review
+checklist](./self-review.md) before creating a PR to speed up the review
 process. ⚡️
 
 ### Pull Request
 
 When you're finished with the changes, create a pull request.
 
-- All checks of the [self-review checklist](./.github/self-review.md) must be
+- All checks of the [self-review checklist](./self-review.md) must be
   addressed.
 - Don't forget to link PR to an issue or create one to link if there is no
   existing issue.
