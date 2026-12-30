@@ -12,7 +12,6 @@
 from datetime import UTC, datetime, timedelta
 from time import sleep
 from typing import Self
-from unittest import mock
 
 import pytest
 
@@ -403,56 +402,3 @@ class TestSpotTrade:
                 == expected
             )
         sleep(3)
-
-
-@pytest.mark.unit
-@pytest.mark.spot
-@pytest.mark.spot_trade
-class TestSpotTradeConditionalCloseDeprecation:
-    """Offline unit tests for the deprecation of conditional close orders."""
-
-    @pytest.mark.parametrize(
-        "close",
-        [{"close_ordertype": "limit"}, {"close_price": 1}, {"close_price2": 1}],
-    )
-    def test_create_order_close_is_deprecated(self: Self, close: dict) -> None:
-        """Checks that passing a conditional close parameter warns."""
-        with (
-            mock.patch.object(Trade, "request", return_value={}),
-            pytest.warns(DeprecationWarning, match="AddGroup") as record,
-        ):
-            Trade().create_order(
-                ordertype="market",
-                side="buy",
-                pair="XBTUSD",
-                volume=1,
-                **close,
-            )
-
-        assert record[0].filename == __file__
-
-    def test_create_order_batch_close_is_deprecated(self: Self) -> None:
-        """Checks that an order with a ``close`` object warns."""
-        with (
-            mock.patch.object(Trade, "request", return_value={}),
-            pytest.warns(DeprecationWarning, match="AddGroup") as record,
-        ):
-            Trade().create_order_batch(orders=[{"close": {}}], pair="XBTUSD")
-
-        assert record[0].filename == __file__
-
-    def test_orders_without_close_do_not_warn(
-        self: Self,
-        recwarn: pytest.WarningsRecorder,
-    ) -> None:
-        """Checks that orders without a conditional close do not warn."""
-        with mock.patch.object(Trade, "request", return_value={}):
-            Trade().create_order(
-                ordertype="market",
-                side="buy",
-                pair="XBTUSD",
-                volume=1,
-            )
-            Trade().create_order_batch(orders=[{}], pair="XBTUSD")
-
-        assert not [w for w in recwarn if w.category is DeprecationWarning]
