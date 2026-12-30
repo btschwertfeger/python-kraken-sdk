@@ -19,6 +19,12 @@ from typing import Self, cast
 
 from kraken.base_api import SpotClient, defined, ensure_string
 
+_OFS_DEPRECATION = (
+    "Kraken deprecated `ofs` on 30 September 2026 and will remove offset"
+    ' pagination. Pass `with_cursor` ("true") and `cursor` via `extra_params`'
+    " instead."
+)
+
 
 class User(SpotClient):
     """
@@ -354,6 +360,13 @@ class User(SpotClient):
         :param end: Unix timestamp to define the last result to include
         :type end: int, optional
         :param ofs: Offset for pagination
+
+            .. deprecated::
+                Since 30 September 2026, and Kraken will remove offset
+                pagination. Pass ``extra_params={"with_cursor": "true"}``
+                instead, and for each further page also ``"cursor"`` with the
+                ``cursor.next`` of the previous response.
+
         :type ofs: int, optional
         :param closetime: Specify the exact time frame, one of: ``both``,
             ``open``, ``close`` (default: ``both``)
@@ -416,6 +429,11 @@ class User(SpotClient):
         if defined(end):
             params["end"] = end
         if defined(ofs):
+            warnings.warn(
+                _OFS_DEPRECATION,
+                category=DeprecationWarning,
+                stacklevel=2,
+            )
             params["ofs"] = ofs
 
         return self.request(  # type: ignore[return-value]
@@ -583,7 +601,7 @@ class User(SpotClient):
         *,
         trades: bool | None = False,
         consolidate_taker: bool = True,
-        ledgers: bool = False,
+        ledgers: bool | None = None,
         extra_params: dict | None = None,
     ) -> dict:
         """
@@ -602,6 +620,15 @@ class User(SpotClient):
         :type start: int, optional
         :param end: Timestamp or txid to define the last included result
         :type end: int, optional
+        :param ofs: Offset for pagination
+
+            .. deprecated::
+                Since 30 September 2026, and Kraken will remove offset
+                pagination. Pass ``extra_params={"with_cursor": "true"}``
+                instead, and for each further page also ``"cursor"`` with the
+                ``cursor.next`` of the previous response.
+
+        :type ofs: int, optional
         :param trades: Include trades related to a position or not (default:
             ``False``)
         :type trades: bool, optional
@@ -609,8 +636,13 @@ class User(SpotClient):
             (default: ``True``)
         :type consolidate_taker: bool
         :param ledgers: Include related leger entries for filtered trade
-            (default: ``False``)
-        :type ledgers: bool
+            (default: ``None``)
+
+            .. deprecated::
+                Since 1 December 2026. Kraken advises not to rely on this
+                parameter.
+
+        :type ledgers: bool, optional
 
         .. code-block:: python
             :linenos:
@@ -646,14 +678,25 @@ class User(SpotClient):
         params: dict = {
             "type": type_,
             "trades": trades,
-            "ledgers": ledgers,
             "consolidate_taker": consolidate_taker,
         }
+        if defined(ledgers):
+            warnings.warn(
+                "Kraken deprecated `ledgers` on 1 December 2026, do not rely on it.",
+                category=DeprecationWarning,
+                stacklevel=2,
+            )
+            params["ledgers"] = ledgers
         if defined(start):
             params["start"] = start
         if defined(end):
             params["end"] = end
         if defined(ofs):
+            warnings.warn(
+                _OFS_DEPRECATION,
+                category=DeprecationWarning,
+                stacklevel=2,
+            )
             params["ofs"] = ofs
         return self.request(  # type: ignore[return-value]
             method="POST",
@@ -794,7 +837,7 @@ class User(SpotClient):
     def get_ledgers_info(
         self: User,
         asset: str | list[str] | None = "all",
-        aclass: str | None = "currency",
+        aclass: str | None = None,
         type_: str | None = "all",
         start: int | None = None,
         end: int | None = None,
@@ -813,8 +856,16 @@ class User(SpotClient):
 
         :param asset: The asset(s) to filter for (default: ``all``)
         :type asset: str | list[str]
-        :param aclass: The asset class (default: ``currency`` )
-        :type aclass: str
+        :param aclass: The asset class, Kraken assumes ``currency`` if not set
+            (default: ``None``)
+
+            .. deprecated::
+                Since 30 September 2026. Pass ``asset`` as list of
+                ``{"asset": ..., "aclass": ...}`` objects via
+                :func:`kraken.base_api.SpotClient.request` with
+                ``do_json=True`` instead.
+
+        :type aclass: str, optional
         :param type_: Ledger type, one of: ``all``, ``deposit``, ``withdrawal``,
          ``trade``, ``margin``, ``rollover``, ``credit``, ``transfer``,
          ``settled``, ``staking``, and ``sale`` (default: ``all``)
@@ -824,6 +875,13 @@ class User(SpotClient):
         :param end: Unix timestamp to define the last result
         :type end: int, optional
         :param ofs: Offset for pagination
+
+            .. deprecated::
+                Since 30 September 2026, and Kraken will remove offset
+                pagination. Pass ``extra_params={"with_cursor": "true"}``
+                instead, and for each further page also ``"cursor"`` with the
+                ``cursor.next`` of the previous response.
+
         :type ofs: int, optional
 
         .. code-block:: python
@@ -852,12 +910,26 @@ class User(SpotClient):
                 }
             }
         """
-        params: dict = {"asset": asset, "aclass": aclass, "type": type_}
+        params: dict = {"asset": asset, "type": type_}
+        if defined(aclass):
+            warnings.warn(
+                "Kraken deprecated `aclass` on 30 September 2026. Request the"
+                " `Ledgers` endpoint with `asset` as list of"
+                " {'asset': ..., 'aclass': ...} objects instead.",
+                category=DeprecationWarning,
+                stacklevel=3,
+            )
+            params["aclass"] = aclass
         if defined(start):
             params["start"] = start
         if defined(end):
             params["end"] = end
         if defined(ofs):
+            warnings.warn(
+                _OFS_DEPRECATION,
+                category=DeprecationWarning,
+                stacklevel=3,
+            )
             params["ofs"] = ofs
         return self.request(  # type: ignore[return-value]
             method="POST",
@@ -871,7 +943,7 @@ class User(SpotClient):
         self: User,
         id_: str | list[str],
         *,
-        trades: bool | None = False,
+        trades: bool | None = None,
         extra_params: dict | None = None,
     ) -> dict:
         """
@@ -886,7 +958,12 @@ class User(SpotClient):
             list of ledger ids as string
         :type id_: str | list[str]
         :param trades: Include trades related to a position or not (default:
-            ``False``)
+            ``None``)
+
+            .. deprecated::
+                Since 30 September 2026. Kraken advises not to rely on this
+                parameter.
+
         :type trades: bool, optional
 
         .. code-block:: python
@@ -910,10 +987,18 @@ class User(SpotClient):
                 }
             }
         """
+        params: dict = {"id": id_}
+        if defined(trades):
+            warnings.warn(
+                "Kraken deprecated `trades` on 30 September 2026, do not rely on it.",
+                category=DeprecationWarning,
+                stacklevel=3,
+            )
+            params["trades"] = trades
         return self.request(  # type: ignore[return-value]
             method="POST",
             uri="/0/private/QueryLedgers",
-            params={"trades": trades, "id": id_},
+            params=params,
             extra_params=extra_params,
         )
 
