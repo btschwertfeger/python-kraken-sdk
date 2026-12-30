@@ -86,6 +86,7 @@ def test_client_is_deprecated() -> None:
         with pytest.warns(DeprecationWarning, match="1 March 2027") as record:
             client = FuturesWSClient()
         assert record[0].filename == __file__
+        assert "issues/483" in str(record[0].message)
         await client.close()
 
     asyncio.run(instantiate_client())

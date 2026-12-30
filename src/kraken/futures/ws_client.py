@@ -35,10 +35,10 @@ class FuturesWSClient(FuturesAsyncClient):
     .. deprecated::
         This class uses Kraken's Derivatives WebSocket, which Kraken deprecated
         on 12 November 2026 and shuts down on 1 March 2027. Its replacement is
-        the `Unified WebSocket
-        <https://docs.kraken.com/exchange/api-reference/unified-websocket>`_,
-        which this SDK does not support yet (see `issue #483
-        <https://github.com/btschwertfeger/python-kraken-sdk/issues/483>`_).
+        the Unified WebSocket, see Kraken's `migration guide
+        <https://docs.kraken.com/exchange/guides/futures/websockets>`_. This SDK
+        does not support it yet, follow `issue #483
+        <https://github.com/btschwertfeger/python-kraken-sdk/issues/483>`_.
 
     Class to access public and (optional) private/authenticated websocket
     connection.
@@ -127,9 +127,10 @@ class FuturesWSClient(FuturesAsyncClient):
 
     @deprecated(
         "'FuturesWSClient' uses Kraken's Derivatives WebSocket, which Kraken shuts"
-        " down on 1 March 2027. Its replacement is the Unified WebSocket"
-        " (https://docs.kraken.com/exchange/api-reference/unified-websocket),"
-        " which this SDK does not support yet.",
+        " down on 1 March 2027. Its replacement is the Unified WebSocket, see"
+        " https://docs.kraken.com/exchange/guides/futures/websockets. This SDK does"
+        " not support it yet, follow"
+        " https://github.com/btschwertfeger/python-kraken-sdk/issues/483.",
     )
     def __init__(  # nosec: B107
         self: FuturesWSClient,
