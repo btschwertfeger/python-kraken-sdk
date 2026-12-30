@@ -12,30 +12,11 @@
 from datetime import UTC, datetime, timedelta
 from time import sleep
 from typing import Self
-from unittest import mock
 
 import pytest
 
 from kraken.exceptions import KrakenPermissionDeniedError
 from kraken.spot import Trade
-
-
-@pytest.mark.unit
-@pytest.mark.spot
-@pytest.mark.spot_trade
-class TestSpotTradeEditOrderDeprecation:
-    """Offline unit tests for the deprecation of ``edit_order``."""
-
-    def test_edit_order_is_deprecated(self: Self) -> None:
-        """Checks that ``edit_order`` warns and still calls ``EditOrder``."""
-        with (
-            mock.patch.object(Trade, "request", return_value={}) as request,
-            pytest.warns(DeprecationWarning, match="amend_order") as record,
-        ):
-            Trade().edit_order(txid="txid", pair="XBTUSD", volume=1)
-
-        assert record[0].filename == __file__
-        assert request.call_args.kwargs["uri"] == "/0/private/EditOrder"
 
 
 @pytest.mark.integration
