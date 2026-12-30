@@ -11,6 +11,9 @@
 """
 Module that provides a template to build a Futures trading algorithm using the
 python-kraken-sdk.
+
+It is built on the deprecated ``FuturesWSClient``: Kraken shuts down the
+Derivatives WebSocket on 1 March 2027.
 """
 
 from __future__ import annotations

@@ -10,6 +10,9 @@
 
 """
 Module that provides an example usage for the Kraken Futures websocket client.
+
+The client is deprecated: Kraken shuts down the Derivatives WebSocket on 1 March
+2027.
 """
 
 from __future__ import annotations
