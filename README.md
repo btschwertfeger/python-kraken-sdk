@@ -201,17 +201,16 @@ unavailable). Example client for Claude Code configuration:
 
 # 📍 Spot Clients
 
-The python-kraken-sdk provides lots of functions to easily access most of the
-REST and websocket endpoints of the Kraken Crypto Asset Exchange API. Since
-these endpoints and their parameters may change, all implemented endpoints are
-tested on a regular basis.
-
 The Kraken Spot API can be accessed by executing requests to the endpoints
 directly using the `request` method provided by any client. This is demonstrated
 below.
 
-See https://docs.kraken.com/api/docs/guides/global-intro for information about
-the available endpoints and their usage.
+See https://docs.kraken.com/api/docs/guides/global-intro and the
+[Spot REST OpenAPI specification](https://docs.kraken.com/openapi/spot-rest.yaml)
+for information about the available endpoints and their usage.
+
+The named clients (`User`, `Market`, `Trade`, `Funding`, `Earn`) are kept for
+backward compatibility, see [Considerations](#considerations).
 
 ### `SpotClient`
 
@@ -415,8 +414,12 @@ The Kraken Futures API can be accessed by executing requests to the endpoints
 directly using the `request` method provided by any client. This is demonstrated
 below.
 
-See https://docs.kraken.com/api/docs/guides/global-intro for information about
-the available endpoints and their usage.
+See https://docs.kraken.com/api/docs/guides/global-intro and the
+[Futures REST OpenAPI specification](https://docs.kraken.com/openapi/futures-rest.yaml)
+for information about the available endpoints and their usage.
+
+The named clients (`User`, `Market`, `Trade`, `Funding`) are kept for backward
+compatibility, see [Considerations](#considerations).
 
 ### `FuturesClient`
 
@@ -608,9 +611,9 @@ those clients named "User", "Trade", "Market", "Funding" and so on will no
 longer be extended, but maintained to a certain degree. The client's `request`
 method takes the raw method, URI, and parameters directly, so every endpoint
 and parameter documented by Kraken's API is already reachable without a named
-wrapper method. Existing wrapper methods still receive bug fixes. Websocket
-clients keep gaining new channels and features, since those cannot be reached
-through a plain `request` call.
+wrapper method. Existing wrapper methods still receive bug fixes and
+Kraken-driven deprecations. Websocket clients keep gaining new channels and
+features, since those cannot be reached through a plain `request` call.
 
 <a name="references"></a>
 

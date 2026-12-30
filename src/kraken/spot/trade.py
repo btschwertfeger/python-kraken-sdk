@@ -23,6 +23,12 @@ class Trade(SpotClient):
     """
     Class that implements the Kraken Trade Spot client.
 
+    .. note::
+
+        This class is kept for backward compatibility. It receives bug fixes
+        and Kraken-driven deprecations only. Use
+        :func:`kraken.base_api.SpotClient.request` for new endpoints and parameters.
+
     :param key: Spot API public key (default: ``""``)
     :type key: str, optional
     :param secret: Spot API secret key (default: ``""``)

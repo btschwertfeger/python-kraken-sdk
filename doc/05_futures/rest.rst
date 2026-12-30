@@ -11,6 +11,15 @@
 Futures REST Clients
 ====================
 
+The :func:`kraken.base_api.FuturesClient.request` method reaches every endpoint
+and parameter of the Futures REST API. Look them up in Kraken's
+`API documentation <https://docs.kraken.com/api/>`__ or the
+`Futures REST OpenAPI specification <https://docs.kraken.com/openapi/futures-rest.yaml>`__.
+
+The named clients (``User``, ``Market``, ``Trade``, ``Funding``) are kept for
+backward compatibility. They receive bug fixes and Kraken-driven deprecations
+only.
+
 .. autoclass:: kraken.base_api.FuturesClient
    :members:
    :show-inheritance:

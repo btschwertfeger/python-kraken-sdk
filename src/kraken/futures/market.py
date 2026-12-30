@@ -25,6 +25,12 @@ class Market(FuturesClient):
     If the sandbox environment is chosen, the keys must be generated from here:
     https://demo-futures.kraken.com/settings/api
 
+    .. note::
+
+        This class is kept for backward compatibility. It receives bug fixes
+        and Kraken-driven deprecations only. Use
+        :func:`kraken.base_api.FuturesClient.request` for new endpoints and parameters.
+
     :param key: Futures API public key (default: ``""``)
     :type key: str, optional
     :param secret: Futures API secret key (default: ``""``)
