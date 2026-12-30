@@ -102,7 +102,9 @@ an existing one of the two still leaves the other to be opened.
 
 Deprecation markers follow `src/kraken/spot/funding.py`: the `@deprecated`
 decorator and a `.. deprecated::` block naming the date and replacement. For a
-deprecated parameter, warn only when the caller passes it.
+deprecated parameter, warn only when the caller passes it. When the SDK has no
+replacement yet, the warning and docstring link Kraken's migration guide and the
+tracking issue, so that the notice can be updated later.
 
 The SDK removes something only after Kraken removed it, in a major release the
 owner prepares.
