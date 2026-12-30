@@ -10,6 +10,7 @@
 """Module that implements the integration tests for the Futures funding client."""
 
 from typing import Self
+from unittest import mock
 
 import pytest
 
@@ -80,3 +81,24 @@ class TestFuturesFunding:
         #     amount=200,
         #     currency='XBT',
         # ))
+
+
+@pytest.mark.unit
+@pytest.mark.futures
+@pytest.mark.futures_funding
+class TestFuturesFundingUnit:
+    """Offline unit tests for the Futures Funding client."""
+
+    def test_initiate_withdrawal_to_spot_wallet_is_deprecated(self: Self) -> None:
+        """Checks that the method warns and still calls ``/withdrawal``."""
+        with (
+            mock.patch.object(Funding, "request", return_value={}) as request,
+            pytest.warns(
+                DeprecationWarning,
+                match="initiate_wallet_transfer",
+            ) as record,
+        ):
+            Funding().initiate_withdrawal_to_spot_wallet(amount=1, currency="XBT")
+
+        assert record[0].filename == __file__
+        assert request.call_args.kwargs["uri"] == "/derivatives/api/v3/withdrawal"
