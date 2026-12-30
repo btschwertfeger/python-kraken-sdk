@@ -142,7 +142,7 @@ def trade_examples() -> None:
     )
 
     print(
-        trade.edit_order(txid="sometxid", pair="BTC/EUR", volume=4.2, price=17000),
+        trade.amend_order(txid="sometxid", order_qty=4.2, limit_price=17000),
     )
     time.sleep(2)
 

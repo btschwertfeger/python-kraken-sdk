@@ -27,6 +27,7 @@ from asyncio import run as asyncio_run
 from asyncio import sleep as async_sleep
 from copy import deepcopy
 from typing import TYPE_CHECKING
+from unittest import mock
 
 import pytest
 
@@ -377,6 +378,29 @@ class TestSpotWebSocket:
         ):
             assert expected in caplog.text
         assert '"success": false' not in caplog.text
+
+    @pytest.mark.unit
+    def test_edit_order_is_deprecated(self) -> None:
+        """Checks that sending ``edit_order`` warns about its removal."""
+
+        async def check_warning() -> None:
+            client = SpotWebsocketClientTestWrapper(
+                key="key",
+                secret="secret",
+                no_public=True,
+            )
+            socket = mock.AsyncMock()
+            client._priv_conn.socket = socket
+            client._priv_conn.ws_conn_details = {"token": "token"}
+
+            with pytest.warns(DeprecationWarning, match="amend_order") as record:
+                await client.send_message(message={"method": "edit_order"})
+
+            assert record[0].filename == __file__
+            socket.send.assert_awaited_once()
+            await client.close()
+
+        asyncio_run(check_warning())
 
     @pytest.mark.unit
     def test___transform_subscription(self) -> None:
