@@ -90,7 +90,7 @@ class Market(FuturesClient):
         Retrieve the open, high, low, and close data for a specific symbol and
         resolution. It is also possible to filter by time.
 
-        - https://docs.kraken.com/api/docs/futures-api/charts/candles
+        - https://docs.kraken.com/api-reference/candles/market-candles
 
         :param tick_type: The kind of data, based on ``mark``, ``spot``, or
             ``trade``
@@ -159,7 +159,7 @@ class Market(FuturesClient):
         Retrieve the available tick types that can be used for example to access
         the :func:`kraken.futures.Market.get_ohlc` endpoint.
 
-        - https://docs.kraken.com/api/docs/futures-api/charts/tick-types
+        - https://docs.kraken.com/api-reference/candles/tick-types
 
         This function uses caching. Run ``get_tick_types.cache_clear()`` to
         clear.
@@ -193,7 +193,7 @@ class Market(FuturesClient):
         """
         Retrieve a list containing the tradeable assets on the futures market.
 
-        - https://docs.kraken.com/api/docs/futures-api/charts/symbols
+        - https://docs.kraken.com/api-reference/candles/markets
 
         This function uses caching. Run ``get_tradeable_products.cache_clear()``
         to clear.
@@ -231,7 +231,7 @@ class Market(FuturesClient):
         """
         Retrieve the list of available resolutions for a specific asset.
 
-        - https://docs.kraken.com/api/docs/futures-api/charts/resolutions
+        - https://docs.kraken.com/api-reference/candles/resolutions
 
         This function uses caching. Run ``get_resolutions.cache_clear()`` to
         clear.
@@ -283,7 +283,7 @@ class Market(FuturesClient):
             the Spot :func:`kraken.spot.User.get_trade_volume`
             (``GetTradeVolume``) endpoint instead.
 
-        - https://docs.kraken.com/api/docs/futures-api/trading/get-fee-schedules-v-3
+        - https://docs.kraken.com/api-reference/fee-schedules/get-fee-schedules
 
         - https://www.kraken.com/features/fee-schedule
 
@@ -349,7 +349,7 @@ class Market(FuturesClient):
         Requires the ``General API - Full Access`` permission in the API key
         settings.
 
-        - https://docs.kraken.com/api/docs/futures-api/trading/get-user-fee-schedule-volumes-v-3
+        - https://docs.kraken.com/api-reference/fee-schedules/get-fee-schedule-volumes
 
         .. code-block:: python
             :linenos:
@@ -387,7 +387,7 @@ class Market(FuturesClient):
         recommended to use the ``symbol`` parameter until they don't fix this
         issue.
 
-        - https://docs.kraken.com/api/docs/futures-api/trading/get-orderbook
+        - https://docs.kraken.com/api-reference/market-data/get-orderbook
 
         :param symbol: The asset/symbol to get the orderbook from
         :type symbol: str, optional
@@ -439,7 +439,7 @@ class Market(FuturesClient):
         """
         Retrieve information about the current tickers of all futures contracts.
 
-        - https://docs.kraken.com/api/docs/futures-api/trading/get-tickers
+        - https://docs.kraken.com/api-reference/market-data/get-tickers
 
         :return: The current tickers
         :rtype: dict
@@ -491,7 +491,7 @@ class Market(FuturesClient):
         Retrieve more specific information about the tradeable assets on the
         Futures market
 
-        - https://docs.kraken.com/api/docs/futures-api/trading/get-instruments
+        - https://docs.kraken.com/api-reference/instrument-details/get-instruments
 
         :return: Dictionary containing information for all tradeable assets
         :rtype: dict
@@ -579,7 +579,7 @@ class Market(FuturesClient):
         """
         Retrieve status information of a specific or all futures contracts.
 
-        - https://docs.kraken.com/api/docs/futures-api/trading/instrument-status
+        - https://docs.kraken.com/api-reference/instrument-details/get-instrument-status
 
         :param instrument: Filter by asset
         :type instrument: str | None, optional
@@ -625,7 +625,7 @@ class Market(FuturesClient):
         Retrieve the trade history (max 100 entries), can be filtered using the
         parameters.
 
-        - https://docs.kraken.com/api/docs/futures-api/trading/get-history
+        - https://docs.kraken.com/api-reference/market-data/get-trade-history
 
         :param symbol: The asset to filter for
         :type symbol: str, optional
@@ -682,7 +682,7 @@ class Market(FuturesClient):
         Retrieve information about the historical funding rates for a specific
         asset.
 
-        - https://docs.kraken.com/api/docs/futures-api/trading/historical-funding-rates
+        - https://docs.kraken.com/api-reference/historical-funding-rates/historical-funding-rates
 
         :param symbol: The symbol/asset/futures contract
         :type symbol: str
@@ -731,7 +731,7 @@ class Market(FuturesClient):
         Requires at least the ``General API - Read Only`` permission in the API
         key settings.
 
-        - https://docs.kraken.com/api/docs/futures-api/trading/get-leverage-setting
+        - https://docs.kraken.com/api-reference/multi-collateral/get-leverage-settings
 
         :return: The leverage preferences for all futures contracts
         :rtype: dict
@@ -770,7 +770,7 @@ class Market(FuturesClient):
         Requires the ``General API - Full Access`` permission in the API key
         settings.
 
-        - https://docs.kraken.com/api/docs/futures-api/trading/set-leverage-setting
+        - https://docs.kraken.com/api-reference/multi-collateral/set-leverage-settings
 
         :param symbol: The symbol to set the preference
         :type symbol: str, optional
@@ -812,7 +812,7 @@ class Market(FuturesClient):
         Requires at least the ``General API - Read Only`` permission in the API
         key settings.
 
-        - https://docs.kraken.com/api/docs/futures-api/trading/get-pnl-currency-preference
+        - https://docs.kraken.com/api-reference/multi-collateral/get-pnl-currency-preferences
 
         :return: The current NPL preferences
         :rtype: dict
@@ -848,7 +848,7 @@ class Market(FuturesClient):
         Requires the ``General API - Full Access`` permission in the API key
         settings.
 
-        - https://docs.kraken.com/api/docs/futures-api/trading/set-pnl-currency-preference
+        - https://docs.kraken.com/api-reference/multi-collateral/set-pnl-currency-preference
 
         :param symbol: The asset pair or futures contract
         :type symbol: str
@@ -942,7 +942,7 @@ class Market(FuturesClient):
         Retrieve information about the public execution events. The returned
         ``continuation_token`` can be used to request more data.
 
-        - https://docs.kraken.com/api/docs/futures-api/history/get-public-execution-events
+        - https://docs.kraken.com/api-reference/market-history/get-public-execution-events
 
         :param tradeable: The contract to filter for
         :type tradeable: str
@@ -1035,7 +1035,7 @@ class Market(FuturesClient):
         opened, etc, for a specific contract.The returned ``continuation_token``
         can be used to request more data.
 
-        - https://docs.kraken.com/api/docs/futures-api/history/get-public-order-events
+        - https://docs.kraken.com/api-reference/market-history/get-public-order-events
 
         :param tradeable: The contract to filter for
         :type tradeable: str
@@ -1108,7 +1108,7 @@ class Market(FuturesClient):
         Retrieve information about public mark price events. The returned
         ``continuation_token`` can be used to request more data.
 
-        - https://docs.kraken.com/api/docs/futures-api/history/get-public-price-events
+        - https://docs.kraken.com/api-reference/market-history/get-public-mark-price-events
 
         :param tradeable: The contract to filter for
         :type tradeable: str

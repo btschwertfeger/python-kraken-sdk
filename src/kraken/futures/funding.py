@@ -84,7 +84,7 @@ class Funding(FuturesClient):
         Retrieve information about the historical funding rates of a specific
         ``symbol``
 
-        - https://docs.kraken.com/api/docs/futures-api/trading/historical-funding-rates
+        - https://docs.kraken.com/api-reference/historical-funding-rates/historical-funding-rates
 
         :param symbol: The futures symbol to filter for
         :type symbol: str
@@ -135,7 +135,7 @@ class Funding(FuturesClient):
         Requires the ``General API - Full Access`` and ``Withdrawal API - Full
         access`` permissions in the API key settings.
 
-        - https://docs.kraken.com/api/docs/futures-api/trading/transfer
+        - https://docs.kraken.com/api-reference/transfers/initiate-wallet-transfer
 
         :param amount: The volume to transfer
         :type amount: str | float
@@ -193,7 +193,7 @@ class Funding(FuturesClient):
         Requires the ``General API - Full Access`` and ``Withdrawal API - Full
         access`` permissions in the API key settings.
 
-        - https://docs.kraken.com/api/docs/futures-api/trading/sub-account-transfer
+        - https://docs.kraken.com/api-reference/transfers/initiate-sub-account-transfer
 
         :param amount: The volume to transfer
         :type amount: str | float
@@ -264,7 +264,7 @@ class Funding(FuturesClient):
         Requires the ``General API - Full Access`` and ``Withdrawal API - Full
         access`` permissions in the API key settings.
 
-        - https://docs.kraken.com/api/docs/futures-api/trading/withdrawal
+        - https://docs.kraken.com/api-reference/transfers/initiate-withdrawal-to-spot-wallet
 
         :param amount: The volume to transfer
         :type amount: str | float

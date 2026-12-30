@@ -86,7 +86,7 @@ class Trade(FuturesClient):
         Requires at least the ``General API - Read Only`` permission in the API
         key settings.
 
-        - https://docs.kraken.com/api/docs/futures-api/trading/get-fills
+        - https://docs.kraken.com/api-reference/historical-data/get-your-fills
 
         :param lastFillTime: Filter by last filled timestamp
         :type lastFillTime: str, optional
@@ -139,7 +139,7 @@ class Trade(FuturesClient):
         Requires the ``General API - Full Access`` permission in the API key
         settings.
 
-        - https://docs.kraken.com/api/docs/futures-api/trading/send-batch-order
+        - https://docs.kraken.com/api-reference/order-management/batch-order-management
 
         :param batchorder_list: List of order instructions (see example below -
             or the linked official Kraken documentation)
@@ -260,7 +260,7 @@ class Trade(FuturesClient):
         Requires the ``General API - Full Access`` permission in the API key
         settings.
 
-        - https://docs.kraken.com/api/docs/futures-api/trading/cancel-all-orders
+        - https://docs.kraken.com/api-reference/order-management/cancel-all-orders
 
         :param symbol: Filter by symbol
         :type symbol: str, optional
@@ -318,7 +318,7 @@ class Trade(FuturesClient):
         Requires the ``General API - Full Access`` permission in the API key
         settings.
 
-        - https://docs.kraken.com/api/docs/futures-api/trading/cancel-all-orders-after
+        - https://docs.kraken.com/api-reference/order-management/dead-mans-switch
 
         :param timeout: The timeout in seconds
         :type timeout: int, optional
@@ -363,7 +363,7 @@ class Trade(FuturesClient):
         Requires the ``General API - Full Access`` permission in the API key
         settings.
 
-        - https://docs.kraken.com/api/docs/futures-api/trading/cancel-order
+        - https://docs.kraken.com/api-reference/order-management/cancel-order
 
         :param order_id: The order_id to cancel
         :type order_id: str, optional
@@ -427,7 +427,7 @@ class Trade(FuturesClient):
         Requires the ``General API - Full Access`` permission in the API key
         settings.
 
-        - https://docs.kraken.com/api/docs/futures-api/trading/edit-order-spring
+        - https://docs.kraken.com/api-reference/order-management/edit-order
 
         :param orderId: The order id to cancel
         :type orderId: str, optional
@@ -502,7 +502,7 @@ class Trade(FuturesClient):
         Requires at least the ``General API - Read Only`` permission in the API
         key settings.
 
-        - https://docs.kraken.com/api/docs/futures-api/trading/get-order-status
+        - https://docs.kraken.com/api-reference/order-management/get-specific-orders-status
 
         :param orderIds: The order ids to cancel
         :type orderIds: str | list[str], optional
@@ -561,7 +561,7 @@ class Trade(FuturesClient):
         Requires the ``General API - Full Access`` permission in the API key
         settings.
 
-        - https://docs.kraken.com/api/docs/futures-api/trading/send-order
+        - https://docs.kraken.com/api-reference/order-management/send-order
 
         :param orderType: The order type, one of ``lmt``, ``post``, ``ioc``,
             ``mkt``, ``stp``, ``take_profit``, ``trailing_stop``
