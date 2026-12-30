@@ -6,6 +6,11 @@ labels: "enhancement"
 assignees: ""
 ---
 
+<!--
+New REST endpoints and parameters need no new method: every client's `request`
+reaches them, see https://docs.kraken.com/api/
+-->
+
 **Is your feature request related to a problem? Please describe.**
 
 A clear and concise description of what the problem is. Ex. I'm always

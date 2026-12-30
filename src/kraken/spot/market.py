@@ -21,6 +21,12 @@ class Market(SpotClient):
     Class that implements the Kraken Spot Market client. Can be used to access
     the Kraken Spot market data.
 
+    .. note::
+
+        This class is kept for backward compatibility. It receives bug fixes
+        and Kraken-driven deprecations only. Use
+        :func:`kraken.base_api.SpotClient.request` for new endpoints and parameters.
+
     :param key:  Spot API public key (default: ``""``)
     :type key: str, optional
     :param secret: Spot API secret key (default: ``""``)

@@ -56,9 +56,10 @@ The primary public interface is each client's generic `request(...)` method —
 callers pass the raw `method` + `uri` (+ params) and get parsed, exception-
 checked responses. The README "Considerations" section is the design intent:
 **concentrate on `request`**; the higher-level domain clients receive bug fixes
-only, no new wrapper methods or parameters, because `request` already reaches
-every endpoint and parameter in Kraken's API docs. Websocket clients are
-exempt: they may still gain new channels or features, because those aren't
+and Kraken-driven deprecations only, no new wrapper methods or parameters,
+because `request` already reaches every endpoint and parameter in Kraken's API
+docs. They lose a method or parameter only after Kraken removed it. Websocket
+clients are exempt: they may still gain new channels or features, because those aren't
 reachable through a plain `request` call.
 
 Key shared behaviors:
@@ -151,13 +152,6 @@ Derived from the repository's own history — match it.
 - End issue-linked PRs with `Closes #<n>` on its own line.
 - The PR template requires addressing `.github/self-review.md` (all pre-commit
   hooks pass, tests for new functions, docstring with a working example).
-
-### Assignees
-
-Always set the repository owner (`btschwertfeger`) as the assignee on every PR
-created on their behalf. `gh pr edit --add-assignee` may abort on the
-projects-classic GraphQL warning — if so, apply via REST:
-`gh api -X POST repos/<owner>/<repo>/issues/<pr#>/assignees -f "assignees[]=btschwertfeger"`.
 
 ### Labels
 
