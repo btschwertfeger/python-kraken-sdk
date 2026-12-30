@@ -16,9 +16,11 @@ import logging
 from asyncio import sleep as async_sleep
 from typing import TYPE_CHECKING, Any, Self
 
+from typing_extensions import deprecated
+
 from kraken.spot import SpotAsyncClient
 from kraken.spot.websocket.connectors import ConnectSpotWebsocket
-from kraken.utils.utils import WSState, deprecated
+from kraken.utils.utils import WSState
 
 if TYPE_CHECKING:
     from collections.abc import Callable

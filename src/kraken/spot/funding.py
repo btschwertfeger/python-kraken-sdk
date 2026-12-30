@@ -12,8 +12,9 @@ from __future__ import annotations
 
 from typing import Self
 
+from typing_extensions import deprecated
+
 from kraken.base_api import SpotClient, defined
-from kraken.utils.utils import deprecated
 
 _FUNDING_LEGACY_NOTE = (
     "will remain active but will no longer receive updates. Kraken is"

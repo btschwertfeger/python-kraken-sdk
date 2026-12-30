@@ -7,7 +7,3 @@
 #
 
 """Module providing utility functions."""
-
-from kraken.utils.utils import deprecated
-
-__all__ = ["deprecated"]

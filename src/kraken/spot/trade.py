@@ -16,9 +16,10 @@ from functools import lru_cache
 from math import floor
 from typing import Self
 
+from typing_extensions import deprecated
+
 from kraken.base_api import SpotClient, defined, ensure_string
 from kraken.spot.market import Market
-from kraken.utils.utils import deprecated
 
 _CONDITIONAL_CLOSE_DEPRECATION = (
     "Kraken decommissions conditional close orders on 1 February 2027. Use the"
