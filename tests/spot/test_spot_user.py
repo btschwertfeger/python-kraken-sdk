@@ -74,6 +74,65 @@ class TestSpotUserUnit:
             assert request.call_args.kwargs["params"]["fee_schedule"] == expected
 
 
+@pytest.mark.unit
+@pytest.mark.spot
+@pytest.mark.spot_user
+class TestSpotUserDeprecatedParameters:
+    """Offline unit tests for the parameters Kraken deprecated."""
+
+    @pytest.mark.parametrize(
+        ("method", "kwargs"),
+        [
+            ("get_closed_orders", {"ofs": 1}),
+            ("get_trades_history", {"ofs": 1}),
+            ("get_trades_history", {"ledgers": False}),
+            ("get_ledgers_info", {"ofs": 1}),
+            ("get_ledgers_info", {"aclass": "currency"}),
+            ("get_ledgers", {"id_": "id", "trades": False}),
+        ],
+    )
+    def test_deprecated_parameter_warns_and_is_sent(
+        self: Self,
+        method: str,
+        kwargs: dict,
+    ) -> None:
+        """Checks that passing the parameter warns and still sends it."""
+        name, value = list(kwargs.items())[-1]
+        with (
+            mock.patch.object(User, "request", return_value={}) as request,
+            pytest.warns(DeprecationWarning, match=name) as record,
+        ):
+            getattr(User(), method)(**kwargs)
+
+        assert record[0].filename == __file__
+        assert request.call_args.kwargs["params"][name] == value
+
+    @pytest.mark.parametrize(
+        ("method", "kwargs", "parameter"),
+        [
+            ("get_closed_orders", {}, "ofs"),
+            ("get_trades_history", {}, "ofs"),
+            ("get_trades_history", {}, "ledgers"),
+            ("get_ledgers_info", {}, "ofs"),
+            ("get_ledgers_info", {}, "aclass"),
+            ("get_ledgers", {"id_": "id"}, "trades"),
+        ],
+    )
+    def test_deprecated_parameter_is_not_sent_by_default(
+        self: Self,
+        method: str,
+        kwargs: dict,
+        parameter: str,
+        recwarn: pytest.WarningsRecorder,
+    ) -> None:
+        """Checks that the default calls neither warn nor send the parameter."""
+        with mock.patch.object(User, "request", return_value={}) as request:
+            getattr(User(), method)(**kwargs)
+
+        assert parameter not in request.call_args.kwargs["params"]
+        assert not [w for w in recwarn if w.category is DeprecationWarning]
+
+
 @pytest.mark.integration
 @pytest.mark.spot
 @pytest.mark.spot_auth
