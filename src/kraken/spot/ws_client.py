@@ -471,11 +471,15 @@ class SpotWSClient(SpotWSClientBase):
 
         # ----------------------------------------------------------------------
 
-        if not message.get("params") and message["method"] in self.private_methods:
-            message["params"] = {}
-
         if private:
-            message["params"]["token"] = self._priv_conn.ws_conn_details["token"]
+            # Copy, so that the token does not end up in the caller's dicts.
+            message = {
+                **message,
+                "params": {
+                    **(message.get("params") or {}),
+                    "token": self._priv_conn.ws_conn_details["token"],
+                },
+            }
 
         await socket.send(json.dumps(message))
 

@@ -514,4 +514,4 @@ class TestSpotWebSocket:
             r"Recover authenticated subscriptions .*'channel': 'executions'.* done",
             caplog.text,
         )
-        assert '"success": False' not in caplog.text
+        assert '"success": false' not in caplog.text
