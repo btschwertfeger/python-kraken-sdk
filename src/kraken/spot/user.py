@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import warnings
 from decimal import Decimal
-from typing import Self, cast
+from typing import Self
 
 from kraken.base_api import SpotClient, defined, ensure_string
 
@@ -1134,7 +1134,7 @@ class User(SpotClient):
             if pair_is_objects:
                 params["pair"] = pair
             elif isinstance(pair, list):
-                params["pair"] = ",".join(cast("list[str]", pair))
+                params["pair"] = ",".join(pair)  # type: ignore[arg-type]
             else:
                 params["pair"] = pair
         if defined(fee_schedule):
