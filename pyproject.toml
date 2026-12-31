@@ -30,7 +30,6 @@ dependencies = [
   "websockets>=14.1",
   "click",
   "cloup",
-  "orjson",
   "aiohttp",
   # Only used for @deprecated decorator; can be dropped after migrating to Py3.13+
   "typing_extensions>=4.5",

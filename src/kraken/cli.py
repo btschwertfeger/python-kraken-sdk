@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import logging
 import sys
+from json import JSONDecodeError, loads
 from typing import TYPE_CHECKING, Any
 from urllib.parse import urlparse
 
@@ -29,8 +30,6 @@ from cloup import (
     option,
     pass_context,
 )
-from orjson import JSONDecodeError
-from orjson import loads as orloads
 
 if TYPE_CHECKING:
     from cloup import Context
@@ -172,7 +171,7 @@ def spot(ctx: Context, url: str, **kwargs: dict) -> None:  # noqa: ARG001
             client.request(  # pylint: disable=protected-access,no-value-for-parameter
                 method=kwargs["x"],  # type: ignore[arg-type]
                 uri=uri,
-                params=orloads(kwargs.get("data") or "{}"),
+                params=loads(kwargs.get("data") or "{}"),  # type: ignore[arg-type]
                 timeout=kwargs["timeout"],  # type: ignore[arg-type]
                 auth="private" in uri.lower(),
             )
@@ -245,15 +244,13 @@ def futures(ctx: Context, url: str, **kwargs: dict) -> None:  # noqa: ARG001
 
     uri = _get_uri_path(url)
     try:
-        response = (
-            client.request(  # pylint: disable=protected-access,no-value-for-parameter
-                method=kwargs["x"],  # type: ignore[arg-type]
-                uri=uri,
-                post_params=orloads(kwargs.get("data") or "{}"),
-                query_params=orloads(kwargs.get("query") or "{}"),
-                timeout=kwargs["timeout"],  # type: ignore[arg-type]
-                auth="derivatives" in uri.lower(),
-            )
+        response = client.request(  # pylint: disable=protected-access,no-value-for-parameter
+            method=kwargs["x"],  # type: ignore[arg-type]
+            uri=uri,
+            post_params=loads(kwargs.get("data") or "{}"),  # type: ignore[arg-type]
+            query_params=loads(kwargs.get("query") or "{}"),  # type: ignore[arg-type]
+            timeout=kwargs["timeout"],  # type: ignore[arg-type]
+            auth="derivatives" in uri.lower(),
         )
     except JSONDecodeError as exc:
         LOG.error("Could not parse the passed data. %s", exc)

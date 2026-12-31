@@ -134,7 +134,6 @@ class ConnectSpotWebsocketBase:  # pylint: disable=too-many-instance-attributes
         self.ws_conn_details = (
             None if not self.__is_auth else await self.__client.get_ws_token()
         )
-        LOG.debug("Websocket token: %s", self.ws_conn_details)
 
         async with connect(  # pylint: disable=no-member
             self.__ws_endpoint,
