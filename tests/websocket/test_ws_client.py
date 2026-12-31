@@ -15,128 +15,32 @@ The private tests place no orders.
 from __future__ import annotations
 
 import asyncio
-import json
 from operator import itemgetter
-from typing import TYPE_CHECKING, Any, Self
+from typing import Self
 
 import pytest
 
 from kraken.exceptions import KrakenAuthenticationError
 from kraken.websocket import WSClient
 
-if TYPE_CHECKING:
-    from collections.abc import AsyncIterator, Callable
+from .helper import (
+    Client,
+    abort_after_recovery,
+    abort_connection,
+    assert_subscribed,
+    drop_connection,
+    errors,
+    per_symbol,
+    send_request,
+    unordered,
+    wait_for_responses,
+    wait_until,
+)
 
 SYMBOL = "PF_XBTUSD"
 OTHER_SYMBOL = "PF_ETHUSD"
 DERIVATIVES = {"asset_class": "derivatives"}
 OHLC = DERIVATIVES | {"channel": "ohlc", "symbol": [SYMBOL]}
-
-
-class Client(WSClient):
-    """Collects the received messages."""
-
-    def __init__(self: Client, *args: Any, **kwargs: Any) -> None:
-        super().__init__(*args, **kwargs)
-        self.messages: list[dict] = []
-
-    async def on_message(self: Client, message: dict) -> None:
-        self.messages.append(message)
-
-    def responses(self: Client) -> list[dict]:
-        """Returns the responses to un-/subscribe requests."""
-        return [
-            message
-            for message in self.messages
-            if message.get("method") in {"subscribe", "unsubscribe"}
-        ]
-
-
-@pytest.fixture
-async def auth_client(request: pytest.FixtureRequest) -> AsyncIterator[Client]:
-    """
-    A connected client with keys, holding a public and a private connection.
-    Reading the keys here keeps them out of the test arguments, which pytest
-    prints on failure.
-    """
-    async with Client(
-        key=request.getfixturevalue("spot_api_key"),
-        secret=request.getfixturevalue("spot_secret_key"),
-    ) as client:
-        yield client
-
-
-async def wait_until(predicate: Callable[[], bool]) -> None:
-    """Polls until ``predicate`` is true."""
-    async with asyncio.timeout(20):
-        while not predicate():
-            await asyncio.sleep(0.1)
-
-
-async def wait_for_responses(client: Client, count: int) -> list[dict]:
-    """Waits for at least ``count`` responses and returns all of them."""
-    await wait_until(lambda: len(client.responses()) >= count)
-    return client.responses()
-
-
-async def send_request(
-    client: Client,
-    method: str,
-    params: dict,
-    *,
-    responses: int = 1,
-    req_id: int | None = None,
-) -> list[dict]:
-    """Sends an un-/subscribe request and returns the responses to it."""
-    before = len(client.responses())
-    await getattr(client, method)(params=params, req_id=req_id)
-    return (await wait_for_responses(client, before + responses))[before:]
-
-
-async def drop_connection(client: Client, *, private: bool = False) -> None:
-    """Forces a reconnect and forgets the messages received so far."""
-    client.messages.clear()
-    # The public interface offers no way to drop a connection.
-    connection = client._priv_conn if private else client._pub_conn
-    await connection.close_connection()
-
-
-def errors(responses: list[dict]) -> list[str | None]:
-    """
-    Returns the errors of the rejected requests. Private tests assert on these,
-    since full messages would end up in public CI logs.
-    """
-    return [response.get("error") for response in responses if not response["success"]]
-
-
-def unordered(subscriptions: list[dict]) -> list[dict]:
-    """Sorts subscriptions, since Kraken may confirm them in any order."""
-    return sorted(subscriptions, key=lambda item: json.dumps(item, sort_keys=True))
-
-
-def per_symbol(params: dict) -> list[dict]:
-    """Returns the subscriptions that a request for several symbols results in."""
-    return [params | {"symbol": [symbol]} for symbol in params["symbol"]]
-
-
-async def assert_subscribed(
-    client: Client,
-    subscriptions: list[dict],
-    *,
-    private: bool = False,
-) -> None:
-    """Waits for one successful response per subscription and checks the tracked ones."""
-    failed = errors(await wait_for_responses(client, len(subscriptions)))
-    assert not failed, failed
-    tracked = (
-        client.active_private_subscriptions
-        if private
-        else client.active_public_subscriptions
-    )
-    assert unordered(tracked) == unordered(subscriptions)
-
-
-# ----------------------------------------------------------------------
 
 
 @pytest.mark.integration
@@ -201,6 +105,48 @@ class TestWSClientPublic:
 
             assert errors(rejected), rejected
             assert client.active_public_subscriptions == [book | {"depth": 10}]
+
+    @pytest.mark.parametrize(
+        "drop_again",
+        [False, True],
+        ids=["drop-once", "drop-again-before-answers"],
+    )
+    async def test_lost_requests_are_sent_again(self: Self, drop_again: bool) -> None:
+        """
+        Checks that requests which are unanswered when the connection drops take
+        effect after the reconnect, in the order sent and with their ``req_id``.
+        """
+        ticker = DERIVATIVES | {"channel": "ticker", "symbol": [SYMBOL]}
+        other = ticker | {"symbol": [OTHER_SYMBOL]}
+        trade = DERIVATIVES | {"channel": "trade", "symbol": [SYMBOL, OTHER_SYMBOL]}
+
+        async with Client() as client:
+            await send_request(client, "subscribe", ticker)
+            await client.subscribe(params=trade, req_id=1)
+            await client.unsubscribe(params=trade, req_id=2)
+            await client.unsubscribe(params=ticker, req_id=3)
+            abort_connection(client)
+            if drop_again:
+                abort_after_recovery(client)
+            # The replay and the three lost requests, answered per symbol
+            await wait_for_responses(client, 6)
+            # Kraken answers in order, duplicates would arrive before this response.
+            await send_request(client, "subscribe", other, req_id=4)
+
+            responses = client.responses()
+            assert "_recover_subscriptions" not in vars(client._pub_conn)
+            assert not errors(responses), responses
+            assert [
+                (response["method"], response["req_id"]) for response in responses[1:]
+            ] == [
+                ("subscribe", 1),
+                ("subscribe", 1),
+                ("unsubscribe", 2),
+                ("unsubscribe", 2),
+                ("unsubscribe", 3),
+                ("subscribe", 4),
+            ]
+            assert client.active_public_subscriptions == [other]
 
     async def test_retry_with_own_req_id(self: Self) -> None:
         """
@@ -330,6 +276,18 @@ class TestWSClientPrivate:
         failed = errors(await send_request(auth_client, "unsubscribe", params))
         assert not failed, failed
         assert auth_client.active_private_subscriptions == []
+
+    async def test_lost_request_is_sent_again(
+        self: Self,
+        auth_client: Client,
+    ) -> None:
+        """Checks that a lost private request is sent again with a token."""
+        params = DERIVATIVES | {"channel": "executions"}
+
+        await auth_client.subscribe(params=params)
+        abort_connection(auth_client, private=True)
+
+        await assert_subscribed(auth_client, [params], private=True)
 
     async def test_reconnect_restores_subscriptions(
         self: Self,

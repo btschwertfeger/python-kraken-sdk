@@ -39,8 +39,12 @@ class WSClient(SpotWSClient):
     ``/v2/public`` and ``/v2/private``.
 
     After a reconnect, the client sends the subscriptions that Kraken confirmed
-    again, in the form in which you requested them, one per symbol. To match the
-    confirmations, it adds a ``req_id`` to un-/subscribe messages that have none.
+    again, in the form in which you requested them, one per symbol and without a
+    ``req_id``. A subscription stays tracked if Kraken rejects it then.
+    Afterwards, the client sends the un-/subscribe requests again that Kraken
+    had not answered, also one per symbol and with their ``req_id``. To match
+    the responses, it adds a ``req_id`` to un-/subscribe messages that have
+    none.
 
     The client maintains no local order book.
 

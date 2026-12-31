@@ -10,6 +10,7 @@
 
 from __future__ import annotations
 
+import json
 import logging
 from typing import TYPE_CHECKING, Any
 
@@ -70,9 +71,32 @@ class ConnectWebsocket(ConnectSpotWebsocket):
         self: ConnectWebsocket,
         event: asyncio.Event,
     ) -> None:
-        """Forgets the requests that the lost connection cannot answer anymore."""
-        self.__requests.clear()
-        await super()._recover_subscriptions(event)
+        """
+        Subscribes the tracked subscriptions again, then sends the requests again
+        that the lost connection left unanswered.
+        """
+        # One entry per request, as sent again, so that each response matches one.
+        self.__requests = [
+            (key, [entry]) for key, entries in self.__requests for entry in entries
+        ]
+        # Taken before the first ``await``, later requests use the new connection.
+        unanswered = list(self.__requests)
+        await event.wait()
+
+        messages: list[dict] = [
+            {"method": "subscribe", "params": params} for params in self._subscriptions
+        ]
+        messages += [
+            {"method": method, "req_id": req_id, "params": params}
+            for (method, req_id), entries in unanswered
+            for params in entries
+        ]
+        token = {"token": self.ws_conn_details["token"]} if self.is_auth else {}
+        for message in messages:
+            LOG.info("Sending again: %s", message)
+            # Not via the client, which would remember a replay as a new request.
+            params = message["params"] | token
+            await self.socket.send(json.dumps(message | {"params": params}))
 
     def _manage_subscriptions(self: ConnectWebsocket, message: dict) -> None:  # type: ignore[override]
         """Applies a confirmed request to the tracked subscriptions."""
@@ -126,8 +150,6 @@ class ConnectWebsocket(ConnectSpotWebsocket):
         elif position is None:
             self._subscriptions.append(entry)
         else:
-            # Replace in place, since recovering the subscriptions iterates
-            # over this list while sending them again.
             self._subscriptions[position] = entry
 
 
