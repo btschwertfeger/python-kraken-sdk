@@ -34,3 +34,4 @@ Projects that use the SDK are listed below:
     market_client_example.ipynb
     rest_examples/futures_ws_examples.rst
     rest_examples/futures_rest_examples.rst
+    rest_examples/ws_examples.rst

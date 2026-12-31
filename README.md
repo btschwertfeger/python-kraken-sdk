@@ -61,6 +61,7 @@ Available Clients:
 - Spot Orderbook Client (Websocket API v2)
 - Futures REST Clients
 - Futures Websocket Client
+- Websocket Client for Kraken's Unified WebSocket
 
 Documentation:
 
@@ -473,16 +474,65 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
+<a name="ws"></a>
+
+### `WSClient` (Websocket API)
+
+`WSClient` connects to Kraken's
+[Unified WebSocket](https://docs.kraken.com/exchange/api-reference/unified-websocket),
+which serves Derivatives and, as Kraken plans it, Spot from Q1 2027. It works
+like `SpotWSClient`, authenticates with Spot API keys, and expects you to pass
+`asset_class` (`"spot"` or `"derivatives"`) wherever Kraken requires it. The
+account-wide `balances` and `ledgers` channels reject it.
+
+The example below can be found in an extended way in `examples/ws_examples.py`.
+
+```python
+import asyncio
+from kraken.websocket import WSClient
+
+class Client(WSClient):
+
+    async def on_message(self, message):
+        print(message)
+
+async def main():
+    client = Client()  # public channels only
+    client_auth = Client(key="api-key", secret="secret-key", no_public=True)
+    try:
+        await client.start()
+        await client.subscribe(
+            params={
+                "channel": "ticker",
+                "asset_class": "derivatives",
+                "symbol": ["PF_XBTUSD"],
+            }
+        )
+
+        await client_auth.start()
+        await client_auth.subscribe(
+            params={"channel": "executions", "asset_class": "derivatives"}
+        )
+        await client_auth.subscribe(params={"channel": "balances"})
+
+        while not client.exception_occur and not client_auth.exception_occur:
+            await asyncio.sleep(6)
+    finally:
+        await client.close()
+        await client_auth.close()
+
+if __name__ == "__main__":
+    asyncio.run(main())
+```
+
 <a name="futuresws"></a>
 
 ### `FuturesWSClient` (Websocket API)
 
 > ⚠️ `FuturesWSClient` is deprecated: Kraken shuts down the Derivatives
-> WebSocket on 1 March 2027. Its replacement is the Unified WebSocket, see
-> Kraken's
+> WebSocket on 1 March 2027. Use [`kraken.websocket.WSClient`](#ws) with Spot API
+> keys instead, and see Kraken's
 > [migration guide](https://docs.kraken.com/exchange/guides/futures/websockets).
-> The SDK does not support it yet, follow
-> [issue #483](https://github.com/btschwertfeger/python-kraken-sdk/issues/483).
 
 Not only REST, also the websocket API for Kraken Futures is available. Examples
 are shown below and demonstrated in `examples/futures_ws_examples.py`.

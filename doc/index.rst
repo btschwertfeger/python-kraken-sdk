@@ -29,6 +29,7 @@ Welcome to python-kraken-sdk's documentation!
    04_spot/websockets.rst
    05_futures/rest.rst
    05_futures/websockets.rst
+   05_websocket/websockets.rst
    06_exceptions/exceptions.rst
    07_issues.rst
    08_about/license.rst

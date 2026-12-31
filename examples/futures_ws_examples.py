@@ -12,7 +12,7 @@
 Module that provides an example usage for the Kraken Futures websocket client.
 
 The client is deprecated: Kraken shuts down the Derivatives WebSocket on 1 March
-2027.
+2027. Its replacement is ``kraken.websocket.WSClient``, see ``ws_examples.py``.
 """
 
 from __future__ import annotations
