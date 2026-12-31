@@ -118,10 +118,12 @@ class ConnectSpotWebsocketBase:  # pylint: disable=too-many-instance-attributes
         self.state = WSState.CANCELLING
         self.keep_alive = False
         if hasattr(self, "task") and not self.task.done():
+            # ``start`` cancels the task if it cannot connect. This must not make
+            # ``close`` fail, unless ``close`` itself was cancelled. ``gather``
+            # would hang if a callback called ``close``.
             try:
                 await self.task
             except asyncio.CancelledError:
-                # Ignore ``start`` giving up, not a cancellation of the caller.
                 if asyncio.current_task().cancelling():
                     raise
         self.state = WSState.CLOSED

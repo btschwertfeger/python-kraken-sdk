@@ -424,8 +424,74 @@ def test_cancelled_close_stops_connecting(silent_server: SilentServer) -> None:
         await async_sleep(3)  # the connect attempt is in flight
         with pytest.raises(TimeoutError):
             await asyncio.wait_for(client.close(), 1)
-        assert client._conn.task.done()
+        assert asyncio.all_tasks() == {asyncio.current_task(), starting}
         starting.cancel()
         await client.close()  # the cancelled one left the session open
+
+    asyncio.run(run())
+
+
+@pytest.mark.unit
+@pytest.mark.futures
+@pytest.mark.futures_websocket
+def test_close_raises_callback_error(
+    silent_server: SilentServer,
+    mocker: MockerFixture,
+) -> None:
+    """
+    Checks that ``close`` raises the error of a callback that fails while the
+    connector reports that it gave up reconnecting.
+    """
+    # The connector gives up right away, without any connection attempt.
+    mocker.patch.object(ConnectFuturesWebsocket, "MAX_RECONNECT_NUM", 1)
+
+    async def run() -> None:
+        reported, release = asyncio.Event(), asyncio.Event()
+
+        async def on_message(message: dict) -> None:  # noqa: ARG001
+            reported.set()
+            await release.wait()
+            raise ValueError("Callback failed")
+
+        client = FuturesWSClient(url=silent_server.address, callback=on_message)
+        starting = asyncio.create_task(client.start())
+        await asyncio.wait_for(reported.wait(), 5)
+        closing = asyncio.create_task(client.close())
+        await asyncio.sleep(0)  # ``close`` is waiting for the connector
+        release.set()
+        with pytest.raises(ValueError, match="Callback failed"):
+            await closing
+        starting.cancel()
+        await client.close()  # the failed one left the session open
+
+    asyncio.run(run())
+
+
+@pytest.mark.unit
+@pytest.mark.futures
+@pytest.mark.futures_websocket
+def test_close_from_connector_task_raises(
+    silent_server: SilentServer,
+    mocker: MockerFixture,
+) -> None:
+    """
+    Checks that closing from the callback that reports that the connector gave up
+    raises instead of waiting for itself.
+    """
+    mocker.patch.object(ConnectFuturesWebsocket, "MAX_RECONNECT_NUM", 1)
+
+    async def run() -> None:
+        reported = asyncio.Event()
+
+        async def on_message(message: dict) -> None:  # noqa: ARG001
+            with pytest.raises(RuntimeError, match="cannot await on itself"):
+                await client.close()
+            reported.set()
+
+        client = FuturesWSClient(url=silent_server.address, callback=on_message)
+        starting = asyncio.create_task(client.start())
+        await asyncio.wait_for(reported.wait(), 5)
+        starting.cancel()
+        await client.close()  # the failed one left the session open
 
     asyncio.run(run())
