@@ -21,6 +21,7 @@ from typing import TYPE_CHECKING, Any, Self
 
 import pytest
 
+from kraken.exceptions import KrakenAuthenticationError
 from kraken.websocket import WSClient
 
 if TYPE_CHECKING:
@@ -54,13 +55,13 @@ class Client(WSClient):
 @pytest.fixture
 async def auth_client(request: pytest.FixtureRequest) -> AsyncIterator[Client]:
     """
-    A connected client with only the private connection. Reading the keys here
-    keeps them out of the test arguments, which pytest prints on failure.
+    A connected client with keys, holding a public and a private connection.
+    Reading the keys here keeps them out of the test arguments, which pytest
+    prints on failure.
     """
     async with Client(
         key=request.getfixturevalue("spot_api_key"),
         secret=request.getfixturevalue("spot_secret_key"),
-        no_public=True,
     ) as client:
         yield client
 
@@ -140,6 +141,27 @@ async def assert_subscribed(
 @pytest.mark.spot_websocket
 class TestWSClientPublic:
     """Tests of the public channels."""
+
+    @pytest.mark.parametrize("channel", ["executions", "ledgers"])
+    async def test_private_channel_needs_keys(self: Self, channel: str) -> None:
+        """Checks that a client without keys refuses to subscribe a private channel."""
+        async with Client() as client:
+            with pytest.raises(KrakenAuthenticationError):
+                await client.subscribe(params={"channel": channel})
+
+    async def test_order_method_needs_keys(self: Self) -> None:
+        """Checks that a client without keys refuses to send an order."""
+        async with Client() as client:
+            with pytest.raises(KrakenAuthenticationError):
+                await client.send_message(message={"method": "add_order"})
+
+    async def test_callback_receives_messages(self: Self) -> None:
+        """Checks that the ``callback`` argument receives the messages."""
+        messages: asyncio.Queue[dict] = asyncio.Queue()
+
+        # ``Client`` overrides ``on_message``, which would bypass the callback.
+        async with WSClient(callback=messages.put):
+            await asyncio.wait_for(messages.get(), timeout=20)
 
     async def test_reconnect_restores_subscriptions(self: Self) -> None:
         """
@@ -298,23 +320,42 @@ class TestWSClientPrivate:
         ids=itemgetter("channel"),
     )
     async def test_subscribe(self: Self, auth_client: Client, params: dict) -> None:
-        """Checks that the authenticated connection serves the channel."""
+        """Checks that the authenticated connection serves and drops the channel."""
         await auth_client.subscribe(params=params)
         await assert_subscribed(auth_client, [params], private=True)
+
+        failed = errors(await send_request(auth_client, "unsubscribe", params))
+        assert not failed, failed
+        assert auth_client.active_private_subscriptions == []
 
     async def test_reconnect_restores_subscriptions(
         self: Self,
         auth_client: Client,
     ) -> None:
-        """Checks that a reconnect brings back the private subscriptions."""
-        subscriptions = [
-            {"channel": "executions", "asset_class": "derivatives"},
-            {"channel": "balances"},
-        ]
+        """
+        Checks that reconnects of both connections bring back the public and
+        private subscriptions, and that private data arrives again.
+        """
+        public = [DERIVATIVES | {"channel": "ticker", "symbol": [SYMBOL]}]
+        private = [DERIVATIVES | {"channel": "executions"}, {"channel": "balances"}]
 
-        for params in subscriptions:
+        for params in public + private:
             await auth_client.subscribe(params=params)
-        await assert_subscribed(auth_client, subscriptions, private=True)
+        await wait_for_responses(auth_client, len(public + private))
 
+        await drop_connection(auth_client)
         await drop_connection(auth_client, private=True)
-        await assert_subscribed(auth_client, subscriptions, private=True)
+
+        # The tracked lists survive a reconnect, only new responses prove that
+        # the client subscribed again.
+        await wait_for_responses(auth_client, len(public + private))
+        await assert_subscribed(auth_client, public)
+        await assert_subscribed(auth_client, private, private=True)
+        await wait_until(
+            lambda: {"executions", "balances"}
+            <= {
+                message.get("channel")
+                for message in auth_client.messages
+                if message.get("type") == "snapshot"
+            },
+        )

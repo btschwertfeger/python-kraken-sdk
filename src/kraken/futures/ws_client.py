@@ -38,6 +38,8 @@ class FuturesWSClient(FuturesAsyncClient):
         on 12 November 2026 and shuts down on 1 March 2027. Use
         :class:`kraken.websocket.WSClient` with Spot API keys instead, and see Kraken's `migration
         guide <https://docs.kraken.com/exchange/guides/futures/websockets>`_.
+        The Unified WebSocket lacks some data of this client, for example the
+        ``notifications_auth`` feed and some ``ticker`` and ``trade`` fields.
 
     Class to access public and (optional) private/authenticated websocket
     connection.

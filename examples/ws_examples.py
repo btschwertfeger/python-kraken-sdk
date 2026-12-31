@@ -36,6 +36,7 @@ class Client(WSClient):
             return
 
         print(message)
+        # … apply your trading strategy in this class
         # Authenticated clients can place orders:
         # await self.send_message(
         #     message={
@@ -55,15 +56,12 @@ class Client(WSClient):
 
 async def main() -> None:
     # The Unified WebSocket uses Spot API keys, also for Derivatives.
-    key: str | None = os.getenv("SPOT_API_KEY")
-    secret: str | None = os.getenv("SPOT_SECRET_KEY")
+    key: str = os.getenv("SPOT_API_KEY", "")
+    secret: str = os.getenv("SPOT_SECRET_KEY", "")
 
-    clients: list[Client] = []
-    try:
-        client = Client()
-        clients.append(client)
-        await client.start()
-
+    # A client without keys, ``Client()``, also works for public channels such
+    # as "ticker" and "book".
+    async with Client(key=key, secret=secret) as client:
         ticker = {
             "channel": "ticker",
             "asset_class": "derivatives",
@@ -79,24 +77,22 @@ async def main() -> None:
             },
         )
 
+        if key and secret:  # private channels need keys
+            # Open orders and fills
+            await client.subscribe(
+                params={"channel": "executions", "asset_class": "derivatives"},
+            )
+            await client.subscribe(
+                params={"channel": "positions", "asset_class": "derivatives"},
+            )
+            # The account-wide channels "balances" and "ledgers" reject "asset_class".
+            await client.subscribe(params={"channel": "balances"})
+
         await asyncio.sleep(3)
         await client.unsubscribe(params=ticker)
 
-        if key and secret:
-            client_auth = Client(key=key, secret=secret, no_public=True)
-            clients.append(client_auth)
-            await client_auth.start()
-            await client_auth.subscribe(
-                params={"channel": "executions", "asset_class": "derivatives"},
-            )
-            # The account-wide channels "balances" and "ledgers" reject "asset_class".
-            await client_auth.subscribe(params={"channel": "balances"})
-
-        while not any(open_client.exception_occur for open_client in clients):
+        while not client.exception_occur:
             await asyncio.sleep(6)
-    finally:
-        for open_client in clients:
-            await open_client.close()
 
 
 if __name__ == "__main__":

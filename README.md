@@ -60,7 +60,6 @@ Available Clients:
 - Spot Websocket Client (Websocket API v2)
 - Spot Orderbook Client (Websocket API v2)
 - Futures REST Clients
-- Futures Websocket Client
 - Websocket Client for Kraken's Unified WebSocket
 
 Documentation:
@@ -497,10 +496,9 @@ class Client(WSClient):
         print(message)
 
 async def main():
-    client = Client()  # public channels only
-    client_auth = Client(key="api-key", secret="secret-key", no_public=True)
-    try:
-        await client.start()
+    # A client without keys, Client(), also works for public channels such as
+    # "ticker".
+    async with Client(key="api-key", secret="secret-key") as client:
         await client.subscribe(
             params={
                 "channel": "ticker",
@@ -508,85 +506,13 @@ async def main():
                 "symbol": ["PF_XBTUSD"],
             }
         )
-
-        await client_auth.start()
-        await client_auth.subscribe(
+        await client.subscribe(
             params={"channel": "executions", "asset_class": "derivatives"}
         )
-        await client_auth.subscribe(params={"channel": "balances"})
+        await client.subscribe(params={"channel": "balances"})
 
-        while not client.exception_occur and not client_auth.exception_occur:
+        while not client.exception_occur:
             await asyncio.sleep(6)
-    finally:
-        await client.close()
-        await client_auth.close()
-
-if __name__ == "__main__":
-    asyncio.run(main())
-```
-
-<a name="futuresws"></a>
-
-### `FuturesWSClient` (Websocket API)
-
-> ⚠️ `FuturesWSClient` is deprecated: Kraken shuts down the Derivatives
-> WebSocket on 1 March 2027. Use [`kraken.websocket.WSClient`](#ws) with Spot API
-> keys instead, and see Kraken's
-> [migration guide](https://docs.kraken.com/exchange/guides/futures/websockets).
-
-Not only REST, also the websocket API for Kraken Futures is available. Examples
-are shown below and demonstrated in `examples/futures_ws_examples.py`.
-
-- https://docs.kraken.com/exchange/guides/futures/websockets
-
-Note: Authenticated Futures websocket clients can also un-/subscribe from/to
-public feeds.
-
-```python
-import asyncio
-from kraken.futures import FuturesWSClient
-
-class Client(FuturesWSClient):
-
-    async def on_message(self, event):
-        print(event)
-
-async def main():
-    try:
-        # Public/unauthenticated websocket connection
-        client = Client()
-        await client.start()
-
-        products = ["PF_XBTUSD", "PF_ETHUSD"]
-
-        # subscribe to a public websocket feed
-        await client.subscribe(feed="ticker", products=products)
-        # await client.subscribe(feed="book", products=products)
-        # …
-
-        # unsubscribe from a public websocket feed
-        # await client.unsubscribe(feed="ticker", products=products)
-
-        # Private/authenticated websocket connection (+public)
-        client_auth = Client(key="key-key", secret="secret-key")
-        await client_auth.start()
-
-        # print(client_auth.get_available_private_subscription_feeds())
-
-        # subscribe to a private/authenticated websocket feed
-        await client_auth.subscribe(feed="fills")
-        await client_auth.subscribe(feed="open_positions")
-        await client_auth.subscribe(feed="open_orders")
-        # …
-
-        # unsubscribe from a private/authenticated websocket feed
-        await client_auth.unsubscribe(feed="fills")
-
-        while not client.exception_occur and not client_auth.exception_occur:
-            await asyncio.sleep(6)
-    finally:
-        await client.close()
-        await client_auth.close()
 
 if __name__ == "__main__":
     asyncio.run(main())
