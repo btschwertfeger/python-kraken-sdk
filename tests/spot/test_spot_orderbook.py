@@ -76,7 +76,7 @@ class TestSpotOrderBook:
             == SpotOrderBookClientWrapper.get_first((10, 5))
         )
 
-    @pytest.mark.unit
+    @pytest.mark.integration
     @mock.patch("kraken.spot.orderbook.SpotWSClient", return_value=None)
     @mock.patch(
         "kraken.spot.orderbook.SpotOrderBookClient.remove_book",
