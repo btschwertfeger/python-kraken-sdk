@@ -12,8 +12,9 @@
 Module that provides a template to build a Futures trading algorithm using the
 python-kraken-sdk.
 
-The websocket connection uses Spot API keys and the REST requests use Futures
-API keys.
+Kraken requires two key pairs here: its Unified WebSocket authenticates with
+Spot API keys, also for Derivatives, and its Futures REST API with Futures API
+keys.
 """
 
 from __future__ import annotations

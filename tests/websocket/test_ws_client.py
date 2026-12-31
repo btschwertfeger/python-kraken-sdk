@@ -136,6 +136,9 @@ async def assert_subscribed(
     assert unordered(tracked) == unordered(subscriptions)
 
 
+# ----------------------------------------------------------------------
+
+
 @pytest.mark.integration
 @pytest.mark.spot
 @pytest.mark.spot_websocket

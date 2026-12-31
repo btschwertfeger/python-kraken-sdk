@@ -10,6 +10,9 @@
 """
 Module that provides an example usage for the client of Kraken's Unified
 WebSocket.
+
+At this point, Kraken's Unified WebSocket works for Derivatives, not yet for
+Spot. Use ``kraken.spot.SpotWSClient`` for Spot.
 """
 
 from __future__ import annotations
