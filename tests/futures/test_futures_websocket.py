@@ -18,9 +18,14 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from pytest_mock import MockerFixture
 
+    from tests.conftest import SilentServer
+
 from asyncio import sleep as async_sleep
 
 import pytest
+
+from kraken.futures import FuturesWSClient
+from kraken.futures.websocket import ConnectFuturesWebsocket
 
 from .helper import FuturesWebsocketClientTestWrapper
 
@@ -360,3 +365,67 @@ def test_resubscribe(
         "{'event': 'alert', 'message': 'Failed to subscribe to authenticated feed'}"
         not in caplog.text
     )
+
+
+@pytest.mark.unit
+@pytest.mark.futures
+@pytest.mark.futures_websocket
+def test_start_gives_up_when_unreachable(
+    silent_server: SilentServer,
+    mocker: MockerFixture,
+) -> None:
+    """
+    Checks that a failing start raises, stops the connector and leaves the client
+    able to try again.
+    """
+    # Longest backoff, so that waiting for the hanging connect exceeds the timeout.
+    mocker.patch("kraken.futures.websocket.random", return_value=1.0)
+    # One attempt per start, so the retry only connects if the counter was reset.
+    mocker.patch.object(ConnectFuturesWebsocket, "MAX_RECONNECT_NUM", 2)
+
+    async def run() -> None:
+        client = FuturesWSClient(url=silent_server.address)
+        assert await silent_server.expect_timeout(client.start()) == 1
+        entered = client.__aenter__()  # noqa: PLC2801
+        assert await silent_server.expect_timeout(entered) == 1
+        # ``__aexit__`` does not run, so nothing is left for the caller to close.
+        with pytest.raises(RuntimeError, match="Session is closed"):
+            await client.request("GET", "/derivatives/api/v3/tickers", auth=False)
+
+    asyncio.run(run())
+
+
+@pytest.mark.unit
+@pytest.mark.futures
+@pytest.mark.futures_websocket
+def test_close_during_failing_start(silent_server: SilentServer) -> None:
+    """Checks that closing while ``start`` is still waiting does not fail."""
+
+    async def run() -> None:
+        client = FuturesWSClient(url=silent_server.address)
+        starting = asyncio.create_task(client.start())
+        await async_sleep(3)  # the connect attempt is in flight
+        await client.close()
+        with pytest.raises(TimeoutError, match="Could not connect to the Kraken API!"):
+            await asyncio.wait_for(starting, 11.5)
+
+    asyncio.run(run())
+
+
+@pytest.mark.unit
+@pytest.mark.futures
+@pytest.mark.futures_websocket
+def test_cancelled_close_stops_connecting(silent_server: SilentServer) -> None:
+    """Checks that cancelling ``close`` also cancels the connection."""
+
+    async def run() -> None:
+        client = FuturesWSClient(url=silent_server.address)
+        starting = asyncio.create_task(client.start())
+        await async_sleep(3)  # the connect attempt is in flight
+        with pytest.raises(TimeoutError):
+            await asyncio.wait_for(client.close(), 1)
+        assert client._conn.task.done()
+        starting.cancel()
+        await client.close()  # the cancelled one left the session open
+
+    asyncio.run(run())

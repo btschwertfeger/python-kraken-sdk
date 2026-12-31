@@ -118,7 +118,21 @@ class ConnectSpotWebsocketBase:  # pylint: disable=too-many-instance-attributes
         self.state = WSState.CANCELLING
         self.keep_alive = False
         if hasattr(self, "task") and not self.task.done():
-            await self.task
+            try:
+                await self.task
+            except asyncio.CancelledError:
+                # Ignore ``start`` giving up, not a cancellation of the caller.
+                if asyncio.current_task().cancelling():
+                    raise
+        self.state = WSState.CLOSED
+
+    async def cancel(self: ConnectSpotWebsocketBase) -> None:
+        """Stops the websocket connection without waiting for pending (re)connects"""
+        self.keep_alive = False
+        self.task.cancel()
+        await asyncio.wait({self.task})
+        self.socket = None
+        self.__reconnect_num = 0
         self.state = WSState.CLOSED
 
     async def __run(self: ConnectSpotWebsocketBase, event: asyncio.Event) -> None:
@@ -158,8 +172,8 @@ class ConnectSpotWebsocketBase:  # pylint: disable=too-many-instance-attributes
                 except TimeoutError:  # important
                     await self.send_ping()
                 except asyncio.CancelledError:
-                    LOG.exception("asyncio.CancelledError")
                     self.keep_alive = False
+                    raise
                 else:
                     try:
                         message: dict = json.loads(data)
@@ -225,10 +239,17 @@ class ConnectSpotWebsocketBase:  # pylint: disable=too-many-instance-attributes
         ]
 
         while self.keep_alive:
-            finished, pending = await asyncio.wait(
-                tasks,
-                return_when=asyncio.FIRST_EXCEPTION,
-            )
+            try:
+                finished, pending = await asyncio.wait(
+                    tasks,
+                    return_when=asyncio.FIRST_EXCEPTION,
+                )
+            except asyncio.CancelledError:
+                # Cancelling ``asyncio.wait`` leaves its tasks running.
+                for task in tasks:
+                    task.cancel()
+                await asyncio.wait(tasks)
+                raise
             exception_occur = False
             for task in finished:
                 if task.exception():

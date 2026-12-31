@@ -11,10 +11,11 @@
 
 from __future__ import annotations
 
+import asyncio
 from asyncio import run as asyncio_run
 from asyncio import sleep as async_sleep
 from json import loads
-from typing import Self
+from typing import TYPE_CHECKING, Self
 from unittest import mock
 
 import pytest
@@ -22,6 +23,14 @@ import pytest
 from kraken.exceptions import KrakenAuthenticationError
 from kraken.spot import SpotWSClient
 from kraken.spot.websocket import SpotWSClientBase
+from kraken.spot.websocket.connectors import ConnectSpotWebsocket
+
+from .test_spot_base_api_unit import TEST_SECRET
+
+if TYPE_CHECKING:
+    from pytest_mock import MockerFixture
+
+    from tests.conftest import SilentServer
 
 
 @pytest.mark.unit
@@ -97,5 +106,72 @@ class TestSpotWebSocketInternals:
             with pytest.raises(KrakenAuthenticationError):
                 await client.send_message(message={"method": method, "params": {}})
             await client.close()
+
+        asyncio_run(run())
+
+    def test_start_gives_up_when_unreachable(
+        self: Self,
+        silent_server: SilentServer,
+        mocker: MockerFixture,
+    ) -> None:
+        """
+        Checks that a failing start raises, stops all connectors and leaves the
+        client able to try again.
+        """
+        # One attempt per start, so the retry only connects if the counter was reset.
+        mocker.patch.object(ConnectSpotWebsocket, "MAX_RECONNECT_NUM", 2)
+
+        async def run() -> None:
+            client = SpotWSClient(
+                key="key",
+                secret=TEST_SECRET,
+                ws_url=f"ws://{silent_server.address}",
+                auth_ws_url=f"ws://{silent_server.address}",
+                rest_url=f"http://{silent_server.address}",
+            )
+            connections = await silent_server.expect_timeout(client.start())
+            assert connections > 0
+            entered = client.__aenter__()  # noqa: PLC2801
+            assert await silent_server.expect_timeout(entered) == connections
+            # ``__aexit__`` does not run, so nothing is left for the caller to close.
+            with pytest.raises(RuntimeError, match="Session is closed"):
+                await client.request("GET", "/0/public/Time", auth=False)
+
+        asyncio_run(run())
+
+    def test_close_during_failing_start(
+        self: Self,
+        silent_server: SilentServer,
+    ) -> None:
+        """Checks that closing while ``start`` is still waiting does not fail."""
+
+        async def run() -> None:
+            client = SpotWSClient(ws_url=f"ws://{silent_server.address}")
+            starting = asyncio.create_task(client.start())
+            await async_sleep(3)  # the connect attempt is in flight
+            await client.close()
+            with pytest.raises(
+                TimeoutError,
+                match="Could not connect to the Kraken API!",
+            ):
+                await asyncio.wait_for(starting, 11.5)
+
+        asyncio_run(run())
+
+    def test_cancelled_close_stops_connecting(
+        self: Self,
+        silent_server: SilentServer,
+    ) -> None:
+        """Checks that cancelling ``close`` also cancels the connection."""
+
+        async def run() -> None:
+            client = SpotWSClient(ws_url=f"ws://{silent_server.address}")
+            starting = asyncio.create_task(client.start())
+            await async_sleep(3)  # the connect attempt is in flight
+            with pytest.raises(TimeoutError):
+                await asyncio.wait_for(client.close(), 1)
+            assert client._pub_conn.task.done()
+            starting.cancel()
+            await client.close()  # the cancelled one left the session open
 
         asyncio_run(run())
