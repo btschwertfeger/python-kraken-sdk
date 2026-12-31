@@ -291,3 +291,55 @@ def test_get_uri_path(url: str, expected: str) -> None:
     from kraken.cli import _get_uri_path  # noqa: PLC2701,PLC0415
 
     assert _get_uri_path(url) == expected
+
+
+@pytest.mark.unit
+@pytest.mark.spot
+@pytest.mark.futures
+@pytest.mark.parametrize(
+    ("args", "exit_code", "message"),
+    [
+        pytest.param(
+            ["spot", "-d", "{", "/0/public/Assets"],
+            0,
+            "Could not parse the passed data.",
+            id="spot_unparsable_data",
+        ),
+        pytest.param(
+            ["futures", "-q", "{", "/api/v3/endpoint"],
+            0,
+            "Could not parse the passed data.",
+            id="futures_unparsable_query",
+        ),
+        pytest.param(
+            ["spot", "/0/private/Balance"],
+            1,
+            "Missing credentials",
+            id="spot_missing_credentials",
+        ),
+        pytest.param(
+            ["futures", "/derivatives/api/v3/openpositions"],
+            1,
+            "Missing credentials",
+            id="futures_missing_credentials",
+        ),
+    ],
+)
+def test_cli_errors_before_request(
+    cli_runner: CliRunner,
+    caplog: pytest.LogCaptureFixture,
+    args: list[str],
+    exit_code: int,
+    message: str,
+) -> None:
+    """Test how the CLI exits on errors raised before a request is sent"""
+    env = dict.fromkeys(
+        f"KRAKEN_{market}_{name}"
+        for market in ("SPOT", "FUTURES")
+        for name in ("API_KEY", "SECRET_KEY")
+    )
+
+    result = cli_runner.invoke(cli, args, env=env, catch_exceptions=False)
+
+    assert result.exit_code == exit_code
+    assert message in caplog.text
