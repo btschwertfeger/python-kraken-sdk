@@ -39,7 +39,8 @@ class FuturesWSClient(FuturesAsyncClient):
         :class:`kraken.websocket.WSClient` with Spot API keys instead, and see Kraken's `migration
         guide <https://docs.kraken.com/exchange/guides/futures/websockets>`_.
         The Unified WebSocket lacks some data of this client, for example the
-        ``notifications_auth`` feed and some ``ticker`` and ``trade`` fields.
+        ``notifications_auth`` feed and some ``ticker`` and ``trade`` fields. Kraken
+        may also reject ``ledgers``, the counterpart of ``account_log``.
 
     Class to access public and (optional) private/authenticated websocket
     connection.

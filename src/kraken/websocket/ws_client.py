@@ -132,9 +132,7 @@ class WSClient(SpotWSClient):
             await super().send_message(message, raw=raw)
             return
 
-        # The copy keeps the token, which the parent adds to ``params``, out of
-        # the dict of the caller and of the tracked subscriptions.
-        message = {"req_id": next(self.__req_ids)} | message | {"params": dict(params)}
+        message = {"req_id": next(self.__req_ids)} | message
         await super().send_message(message, raw=raw)
 
         private = params["channel"] in self.private_channel_names
