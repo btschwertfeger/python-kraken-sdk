@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import os
 import threading
-from typing import Any, cast
+from typing import Any
 
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
@@ -72,7 +72,7 @@ def spot_request(
     except Exception as exc:
         raise ToolError(str(exc)) from exc
     # return_raw is never passed, so result is never a requests.Response
-    return cast("dict[str, Any] | list[str] | list[dict[str, Any]]", result)
+    return result  # type: ignore[return-value]
 
 
 @mcp.tool()
@@ -106,7 +106,7 @@ def futures_request(
     except Exception as exc:
         raise ToolError(str(exc)) from exc
     # return_raw is never passed, so result is never a requests.Response
-    return cast("dict[str, Any] | list[Any]", result)
+    return result  # type: ignore[return-value]
 
 
 def main() -> None:
