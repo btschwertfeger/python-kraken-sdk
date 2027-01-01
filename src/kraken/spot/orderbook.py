@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 import logging
+from asyncio import current_task
 from asyncio import sleep as asyncio_sleep
 from binascii import crc32
 from collections import OrderedDict
@@ -41,9 +42,12 @@ class SpotOrderBookClient(SpotWSClient):
     :func:`get` can be used to access a specific book of this client - they will
     always be up-to date when used from within :func:`on_book_update`.
 
-    The client will resubscribe to the book feed(s) if any errors occur and
-    publish the changes to the mentioned function(s). This is required to
-    compute the correct checksum internally.
+    The client will resubscribe to the book feed(s) after a lost connection or a
+    checksum mismatch and publish the changes to the mentioned function(s). This
+    is required to compute the correct checksum internally.
+
+    Errors raised by :func:`on_book_update` or the callback function go to
+    :func:`on_error`. They do not stop the resubscribe of an invalid book.
 
     This class has a default book depth of 10. Available depths are: 10, 25, 50,
     100, 500, 1000. This client can handle multiple books - but only for one
@@ -213,20 +217,24 @@ class SpotOrderBookClient(SpotWSClient):
                 checksum=int(message["data"][0]["checksum"]),
             )
 
-        await self.on_book_update(pair=pair, message=message)
+        try:
+            await self.on_book_update(pair=pair, message=message)
 
-        if not self.__book[pair]["valid"]:
-            await self.on_book_update(
-                pair=pair,
-                message={
-                    "error": f"Checksum mismatch - resubscribing to the orderbook for {pair}",
-                },
-            )
-            # if the orderbook's checksum is invalid, we need re-add the orderbook
-            await self.remove_book(pairs=[pair])
+            if not self.__book[pair]["valid"]:
+                await self.on_book_update(
+                    pair=pair,
+                    message={
+                        "error": f"Checksum mismatch - resubscribing to the orderbook for {pair}",
+                    },
+                )
+        finally:
+            # A cancelled task means that the connection is going away.
+            if not self.__book[pair]["valid"] and not current_task().cancelling():
+                # if the orderbook's checksum is invalid, we need re-add the orderbook
+                await self.remove_book(pairs=[pair])
 
-            await asyncio_sleep(3)
-            await self.add_book(pairs=[pair])
+                await asyncio_sleep(3)
+                await self.add_book(pairs=[pair])
 
     async def on_book_update(
         self: SpotOrderBookClient,
