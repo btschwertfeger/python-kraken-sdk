@@ -180,24 +180,23 @@ class TestSpotWebSocketInternals:
         [{}, {"key": "key", "secret": TEST_SECRET, "no_public": True}],
         ids=["public", "private"],
     )
-    def test_callback_error_when_giving_up_reaches_on_error(
+    def test_close_from_connector_task_reaches_on_error(
         self: Self,
         silent_server: SilentServer,
         mocker: MockerFixture,
         kwargs: dict,
     ) -> None:
         """
-        Checks that an error of a callback that fails while the connector reports
-        that it gave up reconnecting reaches ``on_error``.
+        Checks that closing from the callback that reports that the connector gave
+        up raises instead of waiting for itself, and that this error reaches
+        ``on_error``.
         """
         # The connector gives up right away, without any connection attempt.
         mocker.patch.object(ConnectSpotWebsocket, "MAX_RECONNECT_NUM", 1)
 
         async def run() -> None:
-            error = ValueError("Callback failed")
-
-            async def on_message(message: dict) -> None:  # noqa: ARG001, RUF029
-                raise error
+            async def on_message(message: dict) -> None:  # noqa: ARG001
+                await client.close()
 
             client = SpotWebsocketClientErrorRecorder(
                 ws_url=f"ws://{silent_server.address}",
@@ -209,47 +208,14 @@ class TestSpotWebSocketInternals:
             starting = asyncio.create_task(client.start())
             await asyncio.wait_for(client.error_reported.wait(), 5)
             starting.cancel()
-            await client.close()
-            assert client.errors == [
-                (
-                    error,
-                    {
-                        "python-kraken-sdk": {
-                            "error": "kraken.exceptions.MaxReconnectError",
-                        },
-                    },
-                ),
-            ]
-            assert client.exception_occur
-
-        asyncio.run(run())
-
-    def test_close_from_connector_task_raises(
-        self: Self,
-        silent_server: SilentServer,
-        mocker: MockerFixture,
-    ) -> None:
-        """
-        Checks that closing from the callback that reports that the connector gave
-        up raises instead of waiting for itself.
-        """
-        mocker.patch.object(ConnectSpotWebsocket, "MAX_RECONNECT_NUM", 1)
-
-        async def run() -> None:
-            reported = asyncio.Event()
-
-            async def on_message(message: dict) -> None:  # noqa: ARG001
-                with pytest.raises(RuntimeError, match="cannot await on itself"):
-                    await client.close()
-                reported.set()
-
-            client = SpotWSClient(
-                ws_url=f"ws://{silent_server.address}",
-                callback=on_message,
-            )
-            starting = asyncio.create_task(client.start())
-            await asyncio.wait_for(reported.wait(), 5)
-            starting.cancel()
             await client.close()  # the failed one left the session open
+
+            [(error, message)] = client.errors
+            assert isinstance(error, RuntimeError)
+            assert "cannot await on itself" in str(error)
+            assert message == {
+                "python-kraken-sdk": {"error": "kraken.exceptions.MaxReconnectError"},
+            }
+            assert client.exception_occur
 
         asyncio.run(run())

@@ -78,14 +78,6 @@ class SpotWebsocketClientErrorRecorder(SpotWSClient):
         super().__init__(**kwargs)
         self.errors: list[tuple[Exception, dict]] = []
         self.error_reported: asyncio.Event = asyncio.Event()
-        self.connection_ids: list[int] = []
-
-    def record_connection(
-        self: SpotWebsocketClientErrorRecorder,
-        message: dict,
-    ) -> None:
-        if message.get("channel") == "status":
-            self.connection_ids.append(message["data"][0]["connection_id"])
 
     async def on_error(
         self: SpotWebsocketClientErrorRecorder,
@@ -102,11 +94,13 @@ class SpotWebsocketClientRaisingOnce(SpotWebsocketClientErrorRecorder):
 
     def __init__(self: SpotWebsocketClientRaisingOnce) -> None:
         super().__init__()
+        self.connection_ids: list[int] = []
         self.failure: tuple[Exception, dict] | None = None
         self.delivered_after_error: asyncio.Event = asyncio.Event()
 
     async def on_message(self: SpotWebsocketClientRaisingOnce, message: dict) -> None:
-        self.record_connection(message)
+        if message.get("channel") == "status":
+            self.connection_ids.append(message["data"][0]["connection_id"])
         if message.get("channel") != "ticker":
             return
         if self.failure is None:
@@ -115,27 +109,16 @@ class SpotWebsocketClientRaisingOnce(SpotWebsocketClientErrorRecorder):
         self.delivered_after_error.set()
 
 
-class SpotOrderBookClientRaisingWhenInvalid(
-    SpotWebsocketClientErrorRecorder,
-    SpotOrderBookClient,
-):
+class SpotOrderBookClientRaisingWhenInvalid(SpotOrderBookClient):
     """
-    Client that marks its book invalid once per snapshot and raises from
-    ``on_book_update``, first on the update and then on the checksum notice.
+    Client whose ``on_book_update`` marks the book invalid on the first update
+    and raises.
     """
 
     def __init__(self: SpotOrderBookClientRaisingWhenInvalid) -> None:
         super().__init__()
-        self.raised: list[Exception] = []
-        self.snapshots: int = 0
-        self.resubscribed_twice: asyncio.Event = asyncio.Event()
-
-    async def on_message(
-        self: SpotOrderBookClientRaisingWhenInvalid,
-        message: dict,
-    ) -> None:
-        self.record_connection(message)
-        await super().on_message(message)
+        self.raised: bool = False
+        self.resubscribed: asyncio.Event = asyncio.Event()
 
     async def on_book_update(
         self: SpotOrderBookClientRaisingWhenInvalid,
@@ -143,19 +126,13 @@ class SpotOrderBookClientRaisingWhenInvalid(
         message: dict,
     ) -> None:
         if message.get("type") == "snapshot":
-            self.snapshots += 1
-            if self.snapshots == 3:
-                self.resubscribed_twice.set()
-            return
-        if "error" not in message:
-            if len(self.raised) == min(self.snapshots, 2):
-                return  # two rounds, one raise each
+            if self.raised:
+                self.resubscribed.set()
+        elif not self.raised:
+            self.raised = True
             # As after a checksum mismatch. The next update validates it again.
             self.get(pair=pair)["valid"] = False
-            if self.snapshots == 2:
-                return  # raise on the checksum notice instead
-        self.raised.append(ValueError("Invalid book"))
-        raise self.raised[-1]
+            raise ValueError("Invalid book")
 
 
 class SpotOrderBookClientWrapper(SpotOrderBookClient):

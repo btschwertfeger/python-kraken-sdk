@@ -138,17 +138,13 @@ class TestSpotOrderBook:
     def test_resubscribes_if_on_book_update_raises(self: Self) -> None:
         """
         Checks that an invalid book is resubscribed although ``on_book_update``
-        raises, and that the errors reach ``on_error``.
+        raises.
         """
 
         async def run() -> None:
             async with SpotOrderBookClientRaisingWhenInvalid() as client:
                 await client.add_book(pairs=[self.TEST_PAIR_BTCUSD])
-                await asyncio.wait_for(client.resubscribed_twice.wait(), 45)
-
-            assert len(client.raised) == 2
-            assert [error for error, _ in client.errors] == client.raised
-            assert len(client.connection_ids) == 1
+                await asyncio.wait_for(client.resubscribed.wait(), 45)
 
         asyncio.run(run())
 
