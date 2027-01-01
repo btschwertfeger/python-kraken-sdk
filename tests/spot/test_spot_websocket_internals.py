@@ -11,10 +11,9 @@
 
 from __future__ import annotations
 
-from asyncio import run as asyncio_run
-from asyncio import sleep as async_sleep
+import asyncio
 from json import loads
-from typing import Self
+from typing import TYPE_CHECKING, Self
 from unittest import mock
 
 import pytest
@@ -22,6 +21,14 @@ import pytest
 from kraken.exceptions import KrakenAuthenticationError
 from kraken.spot import SpotWSClient
 from kraken.spot.websocket import SpotWSClientBase
+from kraken.spot.websocket.connectors import ConnectSpotWebsocket
+
+from .test_spot_base_api_unit import TEST_SECRET
+
+if TYPE_CHECKING:
+    from pytest_mock import MockerFixture
+
+    from tests.conftest import SilentServer
 
 
 @pytest.mark.unit
@@ -45,9 +52,9 @@ class TestSpotWebSocketInternals:
             with TestClient(no_public=True) as client:
                 with pytest.raises(ValueError, match=r"Test Error"):
                     await client.on_message(message={"error": "yes"})
-                await async_sleep(5)
+                await asyncio.sleep(5)
 
-        asyncio_run(check_it())
+        asyncio.run(check_it())
 
     def test_ws_base_client_on_message_no_callback(
         self: Self,
@@ -62,7 +69,7 @@ class TestSpotWebSocketInternals:
             client = SpotWSClientBase(no_public=True)
             await client.on_message({"event": "testing"})
 
-        asyncio_run(run())
+        asyncio.run(run())
         assert "Received message but no callback is defined!" in caplog.text
 
     @pytest.mark.parametrize("method", ["add_group", "cancel_group"])
@@ -86,7 +93,7 @@ class TestSpotWebSocketInternals:
             }
             await client.close()
 
-        asyncio_run(run())
+        asyncio.run(run())
 
     @pytest.mark.parametrize("method", ["add_group", "cancel_group"])
     def test_group_methods_require_authentication(self: Self, method: str) -> None:
@@ -98,4 +105,137 @@ class TestSpotWebSocketInternals:
                 await client.send_message(message={"method": method, "params": {}})
             await client.close()
 
-        asyncio_run(run())
+        asyncio.run(run())
+
+    def test_start_gives_up_when_unreachable(
+        self: Self,
+        silent_server: SilentServer,
+        mocker: MockerFixture,
+    ) -> None:
+        """
+        Checks that a failing start raises, stops all connectors and leaves the
+        client able to try again.
+        """
+        # One attempt per start, so the retry only connects if the counter was reset.
+        mocker.patch.object(ConnectSpotWebsocket, "MAX_RECONNECT_NUM", 2)
+
+        async def run() -> None:
+            client = SpotWSClient(
+                key="key",
+                secret=TEST_SECRET,
+                ws_url=f"ws://{silent_server.address}",
+                auth_ws_url=f"ws://{silent_server.address}",
+                rest_url=f"http://{silent_server.address}",
+            )
+            connections = await silent_server.expect_timeout(client.start())
+            assert connections > 0
+            entered = client.__aenter__()  # noqa: PLC2801
+            assert await silent_server.expect_timeout(entered) == connections
+            # ``__aexit__`` does not run, so nothing is left for the caller to close.
+            with pytest.raises(RuntimeError, match="Session is closed"):
+                await client.request("GET", "/0/public/Time", auth=False)
+
+        asyncio.run(run())
+
+    def test_close_during_failing_start(
+        self: Self,
+        silent_server: SilentServer,
+    ) -> None:
+        """Checks that closing while ``start`` is still waiting does not fail."""
+
+        async def run() -> None:
+            client = SpotWSClient(ws_url=f"ws://{silent_server.address}")
+            starting = asyncio.create_task(client.start())
+            await asyncio.sleep(3)  # the connect attempt is in flight
+            await client.close()
+            with pytest.raises(
+                TimeoutError,
+                match="Could not connect to the Kraken API!",
+            ):
+                await asyncio.wait_for(starting, 11.5)
+
+        asyncio.run(run())
+
+    def test_cancelled_close_stops_connecting(
+        self: Self,
+        silent_server: SilentServer,
+    ) -> None:
+        """Checks that cancelling ``close`` also cancels the connection."""
+
+        async def run() -> None:
+            client = SpotWSClient(ws_url=f"ws://{silent_server.address}")
+            starting = asyncio.create_task(client.start())
+            await asyncio.sleep(3)  # the connect attempt is in flight
+            with pytest.raises(TimeoutError):
+                await asyncio.wait_for(client.close(), 1)
+            assert asyncio.all_tasks() == {asyncio.current_task(), starting}
+            starting.cancel()
+            await client.close()  # the cancelled one left the session open
+
+        asyncio.run(run())
+
+    def test_close_raises_callback_error(
+        self: Self,
+        silent_server: SilentServer,
+        mocker: MockerFixture,
+    ) -> None:
+        """
+        Checks that ``close`` raises the error of a callback that fails while the
+        connector reports that it gave up reconnecting.
+        """
+        # The connector gives up right away, without any connection attempt.
+        mocker.patch.object(ConnectSpotWebsocket, "MAX_RECONNECT_NUM", 1)
+
+        async def run() -> None:
+            reported, release = asyncio.Event(), asyncio.Event()
+
+            async def on_message(message: dict) -> None:  # noqa: ARG001
+                reported.set()
+                await release.wait()
+                raise ValueError("Callback failed")
+
+            client = SpotWSClient(
+                ws_url=f"ws://{silent_server.address}",
+                callback=on_message,
+            )
+            starting = asyncio.create_task(client.start())
+            await asyncio.wait_for(reported.wait(), 5)
+            closing = asyncio.create_task(client.close())
+            await asyncio.sleep(0)  # ``close`` is waiting for the connector
+            release.set()
+            with pytest.raises(ValueError, match="Callback failed"):
+                await closing
+            starting.cancel()
+            await client.close()  # the failed one left the session open
+
+        asyncio.run(run())
+
+    def test_close_from_connector_task_raises(
+        self: Self,
+        silent_server: SilentServer,
+        mocker: MockerFixture,
+    ) -> None:
+        """
+        Checks that closing from the callback that reports that the connector gave
+        up raises instead of waiting for itself.
+        """
+        mocker.patch.object(ConnectSpotWebsocket, "MAX_RECONNECT_NUM", 1)
+
+        async def run() -> None:
+            reported = asyncio.Event()
+
+            async def on_message(message: dict) -> None:  # noqa: ARG001
+                with pytest.raises(RuntimeError, match="cannot await on itself"):
+                    await client.close()
+                reported.set()
+
+            client = SpotWSClient(
+                ws_url=f"ws://{silent_server.address}",
+                callback=on_message,
+            )
+            starting = asyncio.create_task(client.start())
+            await asyncio.wait_for(reported.wait(), 5)
+            starting.cancel()
+            await client.close()  # the failed one left the session open
+
+        asyncio.run(run())

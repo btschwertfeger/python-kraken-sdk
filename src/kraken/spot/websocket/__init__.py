@@ -116,7 +116,13 @@ class SpotWSClientBase(SpotAsyncClient):
         )
 
     async def start(self: SpotWSClientBase) -> None:
-        """Method to start the websocket connection."""
+        """
+        Method to start the websocket connection.
+
+        :raises TimeoutError: If a public or private connection is not
+            established after about 10 seconds. The client closes all its
+            connections before raising.
+        """
         self.state = WSState.CONNECTING
         if self._pub_conn:
             await self._pub_conn.start()
@@ -124,7 +130,8 @@ class SpotWSClientBase(SpotAsyncClient):
             await self._priv_conn.start()
 
         # Wait for the connection(s) to be established ...
-        while (timeout := 0.0) < 10:
+        timeout = 0.0
+        while timeout < 10:
             public_conntection_waiting = True
             if self._pub_conn:
                 if self._pub_conn.socket is not None:
@@ -144,6 +151,8 @@ class SpotWSClientBase(SpotAsyncClient):
             await async_sleep(0.2)
             timeout += 0.2
         else:
+            for connection in filter(None, (self._pub_conn, self._priv_conn)):
+                await connection.cancel()
             self.state = WSState.ERROR
             raise TimeoutError("Could not connect to the Kraken API!")
         self.state = WSState.CONNECTED
@@ -202,7 +211,11 @@ class SpotWSClientBase(SpotAsyncClient):
     async def __aenter__(self: Self) -> Self:
         """Entrypoint for use as context manager"""
         await super().__aenter__()
-        await self.start()
+        try:
+            await self.start()
+        except TimeoutError:
+            await super().__aexit__()  # not called if entering fails
+            raise
         return self
 
     async def __aexit__(

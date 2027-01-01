@@ -159,16 +159,23 @@ class FuturesWSClient(FuturesAsyncClient):
         return self._conn.exception_occur
 
     async def start(self: FuturesWSClient) -> None:
-        """Method to start the websocket connection."""
+        """
+        Method to start the websocket connection.
+
+        :raises TimeoutError: If there is no connection after about 10 seconds.
+            The client stops connecting before raising.
+        """
         await self._conn.start()
 
         # Wait for the connection(s) to be established ...
-        while (timeout := 0.0) < 10:
+        timeout = 0.0
+        while timeout < 10:
             if self._conn.socket is not None:
                 break
             await async_sleep(0.2)
             timeout += 0.2
         else:
+            await self._conn.cancel()
             raise TimeoutError("Could not connect to the Kraken API!")
 
     async def close(self: FuturesWSClient) -> None:
@@ -462,7 +469,11 @@ class FuturesWSClient(FuturesAsyncClient):
     async def __aenter__(self: Self) -> Self:
         """Entrypoint for use as context manager"""
         await super().__aenter__()
-        await self.start()
+        try:
+            await self.start()
+        except TimeoutError:
+            await super().__aexit__()  # not called if entering fails
+            raise
         return self
 
     async def __aexit__(

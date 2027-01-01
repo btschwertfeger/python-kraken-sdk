@@ -27,16 +27,21 @@ from asyncio import run as asyncio_run
 from asyncio import sleep as async_sleep
 from copy import deepcopy
 from typing import TYPE_CHECKING
+from unittest import mock
 
 import pytest
 
 if TYPE_CHECKING:
     from pytest_mock import MockerFixture
 
+    from tests.conftest import SilentServer
+
 from kraken.exceptions import KrakenAuthenticationError
+from kraken.spot import SpotWSClient
 from kraken.spot.websocket.connectors import ConnectSpotWebsocket
 
 from .helper import SpotWebsocketClientTestWrapper
+from .test_spot_base_api_unit import TEST_SECRET
 
 
 @pytest.mark.spot
@@ -515,3 +520,33 @@ class TestSpotWebSocket:
             caplog.text,
         )
         assert '"success": false' not in caplog.text
+
+
+@pytest.mark.integration
+@pytest.mark.spot
+@pytest.mark.spot_websocket
+def test_start_closes_public_connection_if_private_fails(
+    silent_server: SilentServer,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """
+    Checks that a failing private connection also stops the established public
+    one.
+    """
+    on_message = mock.AsyncMock()
+
+    async def run() -> None:
+        client = SpotWSClient(
+            key="key",
+            secret=TEST_SECRET,
+            callback=on_message,
+            auth_ws_url=f"ws://{silent_server.address}",
+            rest_url=f"http://{silent_server.address}",
+        )
+        await silent_server.expect_timeout(client.start())
+        on_message.assert_awaited()  # the public connection was up
+        assert client._get_socket(private=False) is None
+        await client.close()
+
+    asyncio_run(run())
+    assert "CancelledError" not in caplog.text  # stopping is not an error
