@@ -23,6 +23,7 @@ from kraken.spot import SpotWSClient
 from kraken.spot.websocket import SpotWSClientBase
 from kraken.spot.websocket.connectors import ConnectSpotWebsocket
 
+from .helper import SpotWebsocketClientErrorRecorder
 from .test_spot_base_api_unit import TEST_SECRET
 
 if TYPE_CHECKING:
@@ -174,39 +175,52 @@ class TestSpotWebSocketInternals:
 
         asyncio.run(run())
 
-    def test_close_raises_callback_error(
+    @pytest.mark.parametrize(
+        "kwargs",
+        [{}, {"key": "key", "secret": TEST_SECRET, "no_public": True}],
+        ids=["public", "private"],
+    )
+    def test_callback_error_when_giving_up_reaches_on_error(
         self: Self,
         silent_server: SilentServer,
         mocker: MockerFixture,
+        kwargs: dict,
     ) -> None:
         """
-        Checks that ``close`` raises the error of a callback that fails while the
-        connector reports that it gave up reconnecting.
+        Checks that an error of a callback that fails while the connector reports
+        that it gave up reconnecting reaches ``on_error``.
         """
         # The connector gives up right away, without any connection attempt.
         mocker.patch.object(ConnectSpotWebsocket, "MAX_RECONNECT_NUM", 1)
 
         async def run() -> None:
-            reported, release = asyncio.Event(), asyncio.Event()
+            error = ValueError("Callback failed")
 
-            async def on_message(message: dict) -> None:  # noqa: ARG001
-                reported.set()
-                await release.wait()
-                raise ValueError("Callback failed")
+            async def on_message(message: dict) -> None:  # noqa: ARG001, RUF029
+                raise error
 
-            client = SpotWSClient(
+            client = SpotWebsocketClientErrorRecorder(
                 ws_url=f"ws://{silent_server.address}",
+                auth_ws_url=f"ws://{silent_server.address}",
+                rest_url=f"http://{silent_server.address}",
                 callback=on_message,
+                **kwargs,
             )
             starting = asyncio.create_task(client.start())
-            await asyncio.wait_for(reported.wait(), 5)
-            closing = asyncio.create_task(client.close())
-            await asyncio.sleep(0)  # ``close`` is waiting for the connector
-            release.set()
-            with pytest.raises(ValueError, match="Callback failed"):
-                await closing
+            await asyncio.wait_for(client.error_reported.wait(), 5)
             starting.cancel()
-            await client.close()  # the failed one left the session open
+            await client.close()
+            assert client.errors == [
+                (
+                    error,
+                    {
+                        "python-kraken-sdk": {
+                            "error": "kraken.exceptions.MaxReconnectError",
+                        },
+                    },
+                ),
+            ]
+            assert client.exception_occur
 
         asyncio.run(run())
 

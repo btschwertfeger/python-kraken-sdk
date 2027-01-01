@@ -98,7 +98,7 @@ class SpotWSClientBase(SpotAsyncClient):
                 client=self,
                 endpoint=self.WS_URL,
                 is_auth=False,
-                callback=self.on_message,
+                callback=self.__handle_message,
             )
             if not no_public
             else None
@@ -109,11 +109,17 @@ class SpotWSClientBase(SpotAsyncClient):
                 client=self,
                 endpoint=self.AUTH_WS_URL,
                 is_auth=True,
-                callback=self.on_message,
+                callback=self.__handle_message,
             )
             if self._is_auth
             else None
         )
+
+    async def __handle_message(self: SpotWSClientBase, message: dict) -> None:
+        try:
+            await self.on_message(message)
+        except Exception as error:  # noqa: BLE001 # pylint: disable=broad-except
+            await self.on_error(error, message)
 
     async def start(self: SpotWSClientBase) -> None:
         """
@@ -207,6 +213,44 @@ class SpotWSClientBase(SpotAsyncClient):
             """,
             )
             print(message)  # noqa: T201
+
+    async def on_error(
+        self: SpotWSClientBase,
+        error: Exception,
+        message: dict,  # noqa: ARG002 # for overrides
+    ) -> None:
+        """
+        Receives the errors raised by :func:`on_message`, including those of the
+        callback function it calls. The client stays connected. Connection
+        errors do not reach this function.
+
+        By default, this logs the traceback, which includes the text of the
+        error. It leaves out the message, since private messages hold account
+        data. Override this function to handle errors yourself.
+
+        :param error: The raised error
+        :type error: Exception
+        :param message: The message that was being handled
+        :type message: dict
+
+        .. code-block:: python
+            :linenos:
+            :caption: HowTo: Handle errors of on_message
+
+            import logging
+            from kraken.spot import SpotWSClient
+
+
+            class Client(SpotWSClient):
+
+                async def on_error(self, error, message):
+                    logging.error(
+                        "Failed to handle a %s message",
+                        message.get("channel"),
+                        exc_info=error,
+                    )
+        """
+        self.LOG.error("Could not handle a websocket message!", exc_info=error)
 
     async def __aenter__(self: Self) -> Self:
         """Entrypoint for use as context manager"""
