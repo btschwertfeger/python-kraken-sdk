@@ -25,7 +25,7 @@ Use `uv` exclusively (never bare `python`/`pip`).
   Markers mirror the layout: `spot`, `futures`, `*_auth` (private), plus
   per-domain markers like `spot_market`, `futures_user`, `spot_websocket`,
   `xstocks`. `wip` marks a single hand-run test (`make wip`).
-- Offline tests only: `uv run pytest -m unit` (no network, no API keys). The
+- Offline tests only: `uv run pytest -m unit -n 8` (no network, no API keys). The
   `unit` / `integration` markers are a separate axis from the domain markers.
 - Build / docs: `make build`, `make doc`.
 

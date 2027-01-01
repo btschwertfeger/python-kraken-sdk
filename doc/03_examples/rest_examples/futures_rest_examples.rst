@@ -51,7 +51,7 @@ is manually closed after the request is made.
          response = await client.request("GET", "/derivatives/api/v3/accounts")
          print(response)
       finally:
-         await client.async_close()
+         await client.close()
 
    asyncio.run(main())
 

@@ -178,6 +178,7 @@ def spot(ctx: Context, url: str, **kwargs: dict) -> None:  # noqa: ARG001
         )
     except JSONDecodeError as exc:
         LOG.error("Could not parse the passed data. %s", exc)
+        sys.exit(1)
     except Exception as exc:  # noqa: BLE001
         LOG.error("Exception occurred: %s", exc)
         sys.exit(1)
@@ -254,6 +255,7 @@ def futures(ctx: Context, url: str, **kwargs: dict) -> None:  # noqa: ARG001
         )
     except JSONDecodeError as exc:
         LOG.error("Could not parse the passed data. %s", exc)
+        sys.exit(1)
     except Exception as exc:  # noqa: BLE001
         LOG.error("Exception occurred: %s", exc)
         sys.exit(1)
