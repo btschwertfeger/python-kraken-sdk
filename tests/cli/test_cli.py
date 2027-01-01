@@ -301,13 +301,19 @@ def test_get_uri_path(url: str, expected: str) -> None:
     [
         pytest.param(
             ["spot", "-d", "{", "/0/public/Assets"],
-            0,
+            1,
             "Could not parse the passed data.",
             id="spot_unparsable_data",
         ),
         pytest.param(
+            ["futures", "-d", "{", "/api/v3/endpoint"],
+            1,
+            "Could not parse the passed data.",
+            id="futures_unparsable_data",
+        ),
+        pytest.param(
             ["futures", "-q", "{", "/api/v3/endpoint"],
-            0,
+            1,
             "Could not parse the passed data.",
             id="futures_unparsable_query",
         ),
