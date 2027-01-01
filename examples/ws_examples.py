@@ -13,6 +13,8 @@ WebSocket.
 
 At this point, Kraken's Unified WebSocket works for Derivatives, not yet for
 Spot. Use ``kraken.spot.SpotWSClient`` for Spot.
+
+https://docs.kraken.com/exchange/api-reference/unified-websocket
 """
 
 from __future__ import annotations

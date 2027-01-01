@@ -15,6 +15,9 @@ python-kraken-sdk.
 Kraken requires two key pairs here: its Unified WebSocket authenticates with
 Spot API keys, also for Derivatives, and its Futures REST API with Futures API
 keys.
+
+At this point, the Unified WebSocket works for Derivatives, not yet for Spot.
+https://docs.kraken.com/exchange/api-reference/unified-websocket
 """
 
 from __future__ import annotations
