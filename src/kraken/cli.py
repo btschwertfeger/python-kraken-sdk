@@ -157,7 +157,10 @@ def cli(ctx: Context, **kwargs: dict) -> None:
 @pass_context
 def spot(ctx: Context, url: str, **kwargs: dict) -> None:  # noqa: ARG001
     """Access the Kraken Spot REST API"""
-    from kraken.base_api import SpotClient  # noqa: PLC0415
+    from kraken.base_api import (  # noqa: PLC0415
+        SPOT_HEADER_NONCE_URI_PREFIXES,
+        SpotClient,
+    )
 
     client = SpotClient(
         key=kwargs["api_key"],  # type: ignore[arg-type]
@@ -173,7 +176,8 @@ def spot(ctx: Context, url: str, **kwargs: dict) -> None:  # noqa: ARG001
                 uri=uri,
                 params=loads(kwargs.get("data") or "{}"),  # type: ignore[arg-type]
                 timeout=kwargs["timeout"],  # type: ignore[arg-type]
-                auth="private" in uri.lower(),
+                auth="private" in uri.lower()
+                or uri.startswith(SPOT_HEADER_NONCE_URI_PREFIXES),
             )
         )
     except JSONDecodeError as exc:

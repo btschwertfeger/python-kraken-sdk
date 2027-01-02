@@ -31,6 +31,7 @@ dependencies = [
   "click",
   "cloup",
   "aiohttp",
+  "yarl",
   # Only used for @deprecated decorator; can be dropped after migrating to Py3.13+
   "typing_extensions>=4.5",
 ]

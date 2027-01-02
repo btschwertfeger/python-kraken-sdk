@@ -23,12 +23,20 @@ from uuid import uuid1
 import aiohttp
 import requests
 from typing_extensions import deprecated
+from yarl import URL
 
 from kraken.exceptions import _get_exception
 
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable, Coroutine
     from typing import Final
+
+# Spot APIs that expect the nonce in the ``API-Nonce`` header
+SPOT_HEADER_NONCE_URI_PREFIXES: Final[tuple[str, ...]] = (
+    "/affiliate/",
+    "/funding/",
+    "/transfer/",
+)
 
 
 def defined(value: Any) -> bool:  # noqa: ANN401
@@ -140,6 +148,24 @@ class ErrorHandler:
         if exception:
             raise exception(data)
         return data
+
+    def check_error_type(self: ErrorHandler, body: str) -> None:
+        """
+        Raise the custom exception assigned to the ``type`` field of a non-200
+        Spot response, if there is one.
+
+        :param body: The response body
+        :type body: str
+        :raise kraken.exceptions.KrakenException.*: raises a KrakenError if the
+            type of the error is known
+        """
+        try:
+            data = json.loads(body)
+            exception = self.__get_exception(data["type"])
+        except (ValueError, KeyError, TypeError):
+            return
+        if exception:
+            raise exception(data)
 
     def check_send_status(self: ErrorHandler, data: dict) -> dict:
         """
@@ -264,7 +290,7 @@ class SpotClient:
         do_json: bool = False,
         query_str: str | None = None,
         extra_params: str | dict | None = None,
-    ) -> tuple[str, str, dict, dict, str]:
+    ) -> tuple[str, str, dict, dict | str, str]:
         method: str = method.upper()  # type: ignore[no-redef]
         url: str = urljoin(self.URL, uri)
 
@@ -293,6 +319,14 @@ class SpotClient:
             if not self._key or not self._secret:
                 raise ValueError("Missing credentials.")
 
+            if uri.startswith(SPOT_HEADER_NONCE_URI_PREFIXES):
+                return self.__prepare_header_nonce_request(
+                    method=method,
+                    uri=uri,
+                    params=params,
+                    query_params=query_params,
+                )
+
             params["nonce"] = self.get_nonce()
             content_type: str
             sign_data: str
@@ -317,6 +351,39 @@ class SpotClient:
             )
         return method, url, headers, params, query_params
 
+    def __prepare_header_nonce_request(
+        self: SpotClient,
+        *,
+        method: str,
+        uri: str,
+        params: dict,
+        query_params: str,
+    ) -> tuple[str, str, dict, str, str]:
+        """
+        Signs a request that carries the nonce in the ``API-Nonce`` header. The
+        signature covers exactly the returned URL and body, so the query is part
+        of the URL and the body is already encoded.
+        """
+        if query_params:
+            uri += f"{'&' if '?' in uri else '?'}{query_params}"
+        # requests rewrites URLs, e.g., "[" to "%5B", so sign its result
+        prepared = requests.Request(method, urljoin(self.URL, uri)).prepare()
+        body: str = (
+            json.dumps(params) if params and method not in {"GET", "DELETE"} else ""
+        )
+        nonce: str = self.get_nonce()
+        headers: dict = {
+            "Content-Type": "application/json; charset=utf-8",
+            "API-Key": self._key,
+            "API-Nonce": nonce,
+            "API-Sign": self._get_kraken_signature(
+                url_path=prepared.path_url,
+                data=body,
+                nonce=nonce,
+            ),
+        }
+        return method, str(prepared.url), headers, body, ""
+
     def request(  # noqa: PLR0913 # pylint: disable=too-many-arguments
         self: SpotClient,
         method: str,
@@ -334,6 +401,11 @@ class SpotClient:
         Handles the requested requests, by sending the request, handling the
         response, and returning the message or in case of an error the
         respective Exception.
+
+        URIs starting with ``/affiliate/``, ``/funding/``, or ``/transfer/`` are
+        signed with the nonce in the ``API-Nonce`` header. Their request bodies
+        are always sent as JSON. Pass nested query parameters as flat keys like
+        ``asset[class]`` and booleans as ``"true"`` or ``"false"``.
 
         :param method: The request method, e.g., ``GET``, ``POST``, ``PUT``, ...
         :type method: str
@@ -364,7 +436,7 @@ class SpotClient:
         :return: The response
         :rtype: dict | list | requests.Response
         """
-        method, url, headers, params, query_params = self._prepare_request(
+        method, url, headers, body, query_params = self._prepare_request(
             method=method,
             uri=uri,
             params=params,
@@ -388,13 +460,14 @@ class SpotClient:
                 return_raw=return_raw,
             )
 
-        if do_json:
+        # A string body is already encoded
+        if do_json and isinstance(body, dict):
             return self.__check_response_data(
                 response=self.__session.request(
                     method=method,
                     url=url,
                     headers=headers,
-                    json=params,
+                    json=body,
                     timeout=timeout,
                 ),
                 return_raw=return_raw,
@@ -405,7 +478,7 @@ class SpotClient:
                 method=method,
                 url=url,
                 headers=headers,
-                data=params,
+                data=body,
                 timeout=timeout,
             ),
             return_raw=return_raw,
@@ -415,7 +488,7 @@ class SpotClient:
         self: SpotClient,
         url_path: str,
         data: str,
-        nonce: int,
+        nonce: int | str,
     ) -> str:
         """
         Creates the signature of the data. This is required for authenticated
@@ -426,7 +499,7 @@ class SpotClient:
         :param data: Data of the request to sign, including the nonce.
         :type data: str
         :param nonce: The nonce to sign with
-        :type nonce: int
+        :type nonce: int | str
         :return: The signed string
         :rtype: str
         """
@@ -471,6 +544,7 @@ class SpotClient:
                 return self._err_handler.check(data)  # type: ignore[arg-type]
             return data
 
+        self._err_handler.check_error_type(response.text)
         raise Exception(f"{response.status_code} - {response.text}")
 
     def get_nonce(self: SpotClient) -> str:
@@ -568,6 +642,11 @@ class SpotAsyncClient(SpotClient):
         response, and returning the message or in case of an error the
         respective Exception.
 
+        URIs starting with ``/affiliate/``, ``/funding/``, or ``/transfer/`` are
+        signed with the nonce in the ``API-Nonce`` header. Their request bodies
+        are always sent as JSON. Pass nested query parameters as flat keys like
+        ``asset[class]`` and booleans as ``"true"`` or ``"false"``.
+
         :param method: The request method, e.g., ``GET``, ``POST``, ``PUT``, ...
         :type method: str
         :param uri: The endpoint to send the message
@@ -594,7 +673,7 @@ class SpotAsyncClient(SpotClient):
         :return: The response
         :rtype: dict | list | aiohttp.ClientResponse
         """
-        method, url, headers, params, query_params = self._prepare_request(
+        method, url, headers, body, query_params = self._prepare_request(
             method=method,
             uri=uri,
             params=params,
@@ -605,6 +684,10 @@ class SpotAsyncClient(SpotClient):
         )
         timeout = _resolve_timeout(timeout, 10, self.TIMEOUT)
         await self.__check_renew_session()
+
+        if "API-Nonce" in headers:
+            # aiohttp would re-quote a string URL after it has been signed
+            url = URL(url, encoded=True)  # type: ignore[assignment,unused-ignore]
 
         if method in {"GET", "DELETE"}:
             return await self.__check_response_data(  # type: ignore[return-value]
@@ -617,13 +700,14 @@ class SpotAsyncClient(SpotClient):
                 return_raw=return_raw,
             )
 
-        if do_json:
+        # A string body is already encoded
+        if do_json and isinstance(body, dict):
             return await self.__check_response_data(  # type: ignore[return-value]
                 response=await self.__session.request(
                     method=method,
                     url=url,
                     headers=headers,
-                    json=params,
+                    json=body,
                     timeout=timeout,
                 ),
                 return_raw=return_raw,
@@ -634,7 +718,7 @@ class SpotAsyncClient(SpotClient):
                 method=method,
                 url=url,
                 headers=headers,
-                data=params,
+                data=body,
                 timeout=timeout,
             ),
             return_raw=return_raw,
@@ -674,7 +758,9 @@ class SpotAsyncClient(SpotClient):
                 return self._err_handler.check(data)  # type: ignore[arg-type]
             return data
 
-        raise Exception(f"{response.status} - {response.text}")
+        text: str = await response.text(errors="replace")
+        self._err_handler.check_error_type(text)
+        raise Exception(f"{response.status} - {text}")
 
     async def close(self: SpotAsyncClient) -> None:
         """Closes the aiohttp session"""
