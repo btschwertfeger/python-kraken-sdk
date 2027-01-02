@@ -346,6 +346,11 @@ class KrakenInvalidArgumentOfferNotFoundError(Exception):
 
 
 @docstring_message
+class KrakenReferrerNotWhitelistedError(Exception):
+    """The account is not whitelisted for the Affiliate API."""
+
+
+@docstring_message
 class MaxReconnectError(Exception):
     """To many reconnect tries."""
 
@@ -419,6 +424,9 @@ EXCEPTION_ASSIGNMENT: dict[str, Any] = {
     "invalidAccount": KrakenInvalidAccountError,
     "notFound": KrakenNotFoundError,
     "orderForEditNotFound": KrakenOrderForEditNotFoundError,
+    #      "type" of non-200 Spot responses
+    #
+    "tag:kraken.com,2025:ReferrerNotWhitelisted": KrakenReferrerNotWhitelistedError,
 }
 
 
@@ -473,6 +481,7 @@ __all__ = [
     "KrakenPermissionDeniedError",
     "KrakenPositionLimitExceededError",
     "KrakenRateLimitExceededError",
+    "KrakenReferrerNotWhitelistedError",
     "KrakenRequiredArgumentMissingError",
     "KrakenServiceUnavailableError",
     "KrakenTemporaryLockoutError",

@@ -67,12 +67,15 @@ Key shared behaviors:
 - **Signing differs between Spot and Futures.** Spot uses `API-Key`/`API-Sign`
   HMAC over `uri + query` and the SHA256 of `nonce + postdata`; Futures uses
   `APIKey`/`Authent`/`Nonce` and strips the `/derivatives` prefix before signing.
-  Don't unify these.
+  Don't unify these. Spot URIs in `SPOT_HEADER_NONCE_URI_PREFIXES` send the
+  nonce in an `API-Nonce` header, send JSON bodies, and sign the path and query
+  as `requests` rewrites them plus the exact body.
 - **Session auto-renewal**: a new HTTP session is created every
   `MAX_SESSION_AGE` (300s) because Kraken rejects stale sessions.
 - **Error handling**: `ErrorHandler` raises typed exceptions from
   `kraken.exceptions`. Spot checks the `error` field; Futures additionally
-  checks `sendStatus` and `batchStatus`. `use_custom_exceptions=False` returns
+  checks `sendStatus` and `batchStatus`. Non-200 Spot responses with a known
+  `type` field raise their exception too. `use_custom_exceptions=False` returns
   the raw response object instead.
 - `extra_params` (str|dict) is merged into params; `ensure_string` decorator
   normalizes list args into comma-joined strings (and json-dumps `extra_params`).

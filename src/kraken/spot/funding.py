@@ -22,9 +22,8 @@ _FUNDING_LEGACY_NOTE = (
     " method/network/address IDs, fee pinning, and cursor pagination."
     " Review the Funding guide"
     " (https://docs.kraken.com/exchange/guides/rest/funding). This method"
-    " keeps wrapping the legacy endpoint. The request() method cannot"
-    " authenticate against the new endpoints yet, see"
-    " https://github.com/btschwertfeger/python-kraken-sdk/issues/518."
+    " keeps wrapping the legacy endpoint, so reach the new endpoints"
+    " through this client's request() method."
 )
 
 
@@ -37,9 +36,8 @@ class Funding(SpotClient):
         method/network/address IDs, fee pinning, and cursor pagination.
         Review the `Funding guide
         <https://docs.kraken.com/exchange/guides/rest/funding>`_. These
-        methods keep wrapping the legacy endpoints. The ``request`` method
-        cannot authenticate against the new endpoints yet, see `issue #518
-        <https://github.com/btschwertfeger/python-kraken-sdk/issues/518>`_.
+        methods keep wrapping the legacy endpoints, so reach the new
+        endpoints through this client's ``request`` method.
 
     Class that implements the Spot Funding client. Currently there are no
     funding endpoints that could be accesses without authentication.
@@ -108,10 +106,8 @@ class Funding(SpotClient):
             method/network/address IDs, fee pinning, and cursor pagination.
             Review the `Funding guide
             <https://docs.kraken.com/exchange/guides/rest/funding>`_. This
-            method keeps wrapping the legacy endpoint. The ``request``
-            method cannot authenticate against the new endpoints yet, see
-            `issue #518
-            <https://github.com/btschwertfeger/python-kraken-sdk/issues/518>`_.
+            method keeps wrapping the legacy endpoint, so reach the new
+            endpoints through this client's ``request`` method.
 
         Get the available deposit methods for a specific asset.
 
@@ -168,10 +164,8 @@ class Funding(SpotClient):
             method/network/address IDs, fee pinning, and cursor pagination.
             Review the `Funding guide
             <https://docs.kraken.com/exchange/guides/rest/funding>`_. This
-            method keeps wrapping the legacy endpoint. The ``request``
-            method cannot authenticate against the new endpoints yet, see
-            `issue #518
-            <https://github.com/btschwertfeger/python-kraken-sdk/issues/518>`_.
+            method keeps wrapping the legacy endpoint, so reach the new
+            endpoints through this client's ``request`` method.
 
         Get the deposit addresses for a specific asset. New deposit addresses
         can be generated.
@@ -239,10 +233,8 @@ class Funding(SpotClient):
             method/network/address IDs, fee pinning, and cursor pagination.
             Review the `Funding guide
             <https://docs.kraken.com/exchange/guides/rest/funding>`_. This
-            method keeps wrapping the legacy endpoint. The ``request``
-            method cannot authenticate against the new endpoints yet, see
-            `issue #518
-            <https://github.com/btschwertfeger/python-kraken-sdk/issues/518>`_.
+            method keeps wrapping the legacy endpoint, so reach the new
+            endpoints through this client's ``request`` method.
 
         Get information about the recent deposit status. The look back period is
         90 days and only the last 25 deposits will be returned.
@@ -346,10 +338,8 @@ class Funding(SpotClient):
             method/network/address IDs, fee pinning, and cursor pagination.
             Review the `Funding guide
             <https://docs.kraken.com/exchange/guides/rest/funding>`_. This
-            method keeps wrapping the legacy endpoint. The ``request``
-            method cannot authenticate against the new endpoints yet, see
-            `issue #518
-            <https://github.com/btschwertfeger/python-kraken-sdk/issues/518>`_.
+            method keeps wrapping the legacy endpoint, so reach the new
+            endpoints through this client's ``request`` method.
 
         Returns the list of available withdraw methods for that user.
 
@@ -401,10 +391,8 @@ class Funding(SpotClient):
             method/network/address IDs, fee pinning, and cursor pagination.
             Review the `Funding guide
             <https://docs.kraken.com/exchange/guides/rest/funding>`_. This
-            method keeps wrapping the legacy endpoint. The ``request``
-            method cannot authenticate against the new endpoints yet, see
-            `issue #518
-            <https://github.com/btschwertfeger/python-kraken-sdk/issues/518>`_.
+            method keeps wrapping the legacy endpoint, so reach the new
+            endpoints through this client's ``request`` method.
 
         Returns the list of available withdrawal addresses for that user.
 
@@ -462,10 +450,8 @@ class Funding(SpotClient):
             method/network/address IDs, fee pinning, and cursor pagination.
             Review the `Funding guide
             <https://docs.kraken.com/exchange/guides/rest/funding>`_. This
-            method keeps wrapping the legacy endpoint. The ``request``
-            method cannot authenticate against the new endpoints yet, see
-            `issue #518
-            <https://github.com/btschwertfeger/python-kraken-sdk/issues/518>`_.
+            method keeps wrapping the legacy endpoint, so reach the new
+            endpoints through this client's ``request`` method.
 
         Get information about a possible withdraw, including fee and limit
         information. The ``key`` must be the name of the key defined in the
@@ -531,10 +517,8 @@ class Funding(SpotClient):
             method/network/address IDs, fee pinning, and cursor pagination.
             Review the `Funding guide
             <https://docs.kraken.com/exchange/guides/rest/funding>`_. This
-            method keeps wrapping the legacy endpoint. The ``request``
-            method cannot authenticate against the new endpoints yet, see
-            `issue #518
-            <https://github.com/btschwertfeger/python-kraken-sdk/issues/518>`_.
+            method keeps wrapping the legacy endpoint, so reach the new
+            endpoints through this client's ``request`` method.
 
         Create a new withdraw. The key must be the name of the withdraw key
         defined in the withdraw section of the Kraken WebUI.
@@ -601,10 +585,8 @@ class Funding(SpotClient):
             method/network/address IDs, fee pinning, and cursor pagination.
             Review the `Funding guide
             <https://docs.kraken.com/exchange/guides/rest/funding>`_. This
-            method keeps wrapping the legacy endpoint. The ``request``
-            method cannot authenticate against the new endpoints yet, see
-            `issue #518
-            <https://github.com/btschwertfeger/python-kraken-sdk/issues/518>`_.
+            method keeps wrapping the legacy endpoint, so reach the new
+            endpoints through this client's ``request`` method.
 
         Get information about the recent withdraw status, including withdraws of
         the past 90 days but at max 500 results.
@@ -684,10 +666,8 @@ class Funding(SpotClient):
             method/network/address IDs, fee pinning, and cursor pagination.
             Review the `Funding guide
             <https://docs.kraken.com/exchange/guides/rest/funding>`_. This
-            method keeps wrapping the legacy endpoint. The ``request``
-            method cannot authenticate against the new endpoints yet, see
-            `issue #518
-            <https://github.com/btschwertfeger/python-kraken-sdk/issues/518>`_.
+            method keeps wrapping the legacy endpoint, so reach the new
+            endpoints through this client's ``request`` method.
 
         Cancel a requested withdraw. This will only be successful if the
         withdraw is not being processed so far.
@@ -740,10 +720,8 @@ class Funding(SpotClient):
             method/network/address IDs, fee pinning, and cursor pagination.
             Review the `Funding guide
             <https://docs.kraken.com/exchange/guides/rest/funding>`_. This
-            method keeps wrapping the legacy endpoint. The ``request``
-            method cannot authenticate against the new endpoints yet, see
-            `issue #518
-            <https://github.com/btschwertfeger/python-kraken-sdk/issues/518>`_.
+            method keeps wrapping the legacy endpoint, so reach the new
+            endpoints through this client's ``request`` method.
 
         Transfer assets between the Spot and Futures wallet.
 
