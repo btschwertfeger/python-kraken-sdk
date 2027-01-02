@@ -28,7 +28,7 @@ from typing import TYPE_CHECKING, Any, Final
 from websockets.asyncio.client import connect
 
 from kraken.exceptions import MaxReconnectError
-from kraken.utils.utils import WSState
+from kraken.utils.utils import CONNECTION_OF, WSState
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -119,8 +119,7 @@ class ConnectSpotWebsocketBase:  # pylint: disable=too-many-instance-attributes
         self.keep_alive = False
         if hasattr(self, "task") and not self.task.done():
             # ``start`` cancels the task if it cannot connect. This must not make
-            # ``close`` fail, unless ``close`` itself was cancelled. ``gather``
-            # would hang if a callback called ``close``.
+            # ``close`` fail, unless ``close`` itself was cancelled.
             try:
                 await self.task
             except asyncio.CancelledError:
@@ -188,6 +187,7 @@ class ConnectSpotWebsocketBase:  # pylint: disable=too-many-instance-attributes
 
     async def __run_forever(self: ConnectSpotWebsocketBase) -> None:
         """This function ensures the reconnects."""
+        CONNECTION_OF.set(self.__client)
         self.keep_alive = True
         self.exception_occur = False
         try:
@@ -209,7 +209,7 @@ class ConnectSpotWebsocketBase:  # pylint: disable=too-many-instance-attributes
         self.state = WSState.CANCELLING
         await self.socket.close()
 
-    async def __reconnect(self: ConnectSpotWebsocketBase) -> None:
+    async def __reconnect(self: ConnectSpotWebsocketBase) -> None:  # noqa: C901
         """
         Handles the reconnect - before starting the connection and after an
         error.
@@ -233,6 +233,8 @@ class ConnectSpotWebsocketBase:  # pylint: disable=too-many-instance-attributes
             self.__reconnect_num,
         )
         await asyncio.sleep(reconnect_wait)
+        if not self.keep_alive:
+            return
 
         event: asyncio.Event = asyncio.Event()
         tasks: list[asyncio.Task] = [

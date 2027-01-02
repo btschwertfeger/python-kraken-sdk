@@ -27,7 +27,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
     from kraken.futures import FuturesWSClient
-from kraken.utils.utils import WSState
+from kraken.utils.utils import CONNECTION_OF, WSState
 
 LOG: logging.Logger = logging.getLogger(__name__)
 
@@ -93,8 +93,7 @@ class ConnectFuturesWebsocket:  # pylint: disable=too-many-instance-attributes
         self.keep_alive = False
         if hasattr(self, "task") and not self.task.done():
             # ``start`` cancels the task if it cannot connect. This must not make
-            # ``close`` fail, unless ``close`` itself was cancelled. ``gather``
-            # would hang if a callback called ``close``.
+            # ``close`` fail, unless ``close`` itself was cancelled.
             try:
                 await self.task
             except asyncio.CancelledError:
@@ -164,6 +163,7 @@ class ConnectFuturesWebsocket:  # pylint: disable=too-many-instance-attributes
                             await self.__callback(message)
 
     async def __run_forever(self: ConnectFuturesWebsocket) -> None:
+        CONNECTION_OF.set(self.__client)
         self.keep_alive = True
         self.exception_occur = False
         try:
@@ -185,7 +185,7 @@ class ConnectFuturesWebsocket:  # pylint: disable=too-many-instance-attributes
         self.state = WSState.CANCELLING
         await self.socket.close()
 
-    async def __reconnect(self: ConnectFuturesWebsocket) -> None:
+    async def __reconnect(self: ConnectFuturesWebsocket) -> None:  # noqa: C901
         self.state = WSState.RECONNECTING
         LOG.info("Websocket start connect/reconnect")
 
@@ -200,6 +200,8 @@ class ConnectFuturesWebsocket:  # pylint: disable=too-many-instance-attributes
             self.__reconnect_num,
         )
         await asyncio.sleep(reconnect_wait)
+        if not self.keep_alive:
+            return
 
         event: asyncio.Event = asyncio.Event()
         tasks: dict = {
@@ -294,6 +296,8 @@ class ConnectFuturesWebsocket:  # pylint: disable=too-many-instance-attributes
                 )
             if not self.__challenge_ready:
                 await self.__check_challenge_ready()
+                if not self.__challenge_ready:  # closing
+                    return
 
             message["api_key"] = self.__client.key
             message["original_challenge"] = self.__last_challenge
@@ -312,7 +316,7 @@ class ConnectFuturesWebsocket:  # pylint: disable=too-many-instance-attributes
         )
 
         LOG.debug("Awaiting challenge...")
-        while not self.__challenge_ready:
+        while self.keep_alive and not self.__challenge_ready:
             await asyncio.sleep(0.2)
 
     def __get_reconnect_wait(self, attempts: int) -> float:

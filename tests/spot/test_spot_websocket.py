@@ -22,9 +22,12 @@ NOTE:
 from __future__ import annotations
 
 import logging
+import os
 import re
+from asyncio import Barrier, all_tasks, current_task, gather
 from asyncio import run as asyncio_run
 from asyncio import sleep as async_sleep
+from asyncio import timeout as asyncio_timeout
 from asyncio import wait_for as asyncio_wait_for
 from copy import deepcopy
 from typing import TYPE_CHECKING
@@ -551,6 +554,49 @@ def test_on_message_error_reaches_on_error(caplog: pytest.LogCaptureFixture) -> 
     assert "Traceback (most recent call last)" in caplog.text
     assert "ValueError: Callback failed" in caplog.text
     assert "BTC/USD" not in caplog.text
+
+
+@pytest.mark.integration
+@pytest.mark.spot
+@pytest.mark.spot_websocket
+@pytest.mark.parametrize(
+    ("gathered", "authenticated"),
+    [
+        (False, False),
+        (True, False),
+        pytest.param(False, True, marks=pytest.mark.spot_auth),
+    ],
+    ids=["direct", "gather", "public-and-private"],
+)
+def test_close_in_on_message(gathered: bool, authenticated: bool) -> None:
+    """
+    Checks that ``close`` returns in ``on_message``, that requests still work
+    there and that the connections and the session close afterwards.
+    """
+
+    async def run() -> None:
+        # Makes both connections of the authenticated client close at once.
+        barrier, replies = Barrier(2 if authenticated else 1), []
+
+        async def on_message(message: dict) -> None:  # noqa: ARG001
+            await barrier.wait()
+            await (gather(client.close()) if gathered else client.close())
+            replies.append(await client.request("GET", "/0/public/Time", auth=False))
+
+        client = SpotWSClient(
+            key=os.getenv("SPOT_API_KEY") if authenticated else "",
+            secret=os.getenv("SPOT_SECRET_KEY") if authenticated else "",
+            callback=on_message,
+        )
+        await client.start()
+        async with asyncio_timeout(20):
+            while all_tasks() != {current_task()}:
+                await async_sleep(0.2)
+        assert len(replies) == barrier.parties
+        with pytest.raises(RuntimeError, match="Session is closed"):
+            await client.request("GET", "/0/public/Time", auth=False)
+
+    asyncio_run(run())
 
 
 @pytest.mark.integration

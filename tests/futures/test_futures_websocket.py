@@ -28,6 +28,7 @@ from kraken.futures import FuturesWSClient
 from kraken.futures.websocket import ConnectFuturesWebsocket
 
 from .helper import FuturesWebsocketClientTestWrapper
+from .test_futures_base_api_unit import TEST_SECRET
 
 
 @pytest.mark.integration
@@ -398,14 +399,16 @@ def test_start_gives_up_when_unreachable(
 @pytest.mark.unit
 @pytest.mark.futures
 @pytest.mark.futures_websocket
-def test_close_during_failing_start(silent_server: SilentServer) -> None:
+@pytest.mark.parametrize("delay", [0.3, 3], ids=["backoff", "connecting"])
+def test_close_during_failing_start(silent_server: SilentServer, delay: float) -> None:
     """Checks that closing while ``start`` is still waiting does not fail."""
 
     async def run() -> None:
         client = FuturesWSClient(url=silent_server.address)
         starting = asyncio.create_task(client.start())
-        await async_sleep(3)  # the connect attempt is in flight
+        await async_sleep(delay)
         await client.close()
+        assert asyncio.all_tasks() - {starting} == {asyncio.current_task()}
         with pytest.raises(TimeoutError, match="Could not connect to the Kraken API!"):
             await asyncio.wait_for(starting, 11.5)
 
@@ -426,7 +429,8 @@ def test_cancelled_close_stops_connecting(silent_server: SilentServer) -> None:
             await asyncio.wait_for(client.close(), 1)
         assert asyncio.all_tasks() == {asyncio.current_task(), starting}
         starting.cancel()
-        await client.close()  # the cancelled one left the session open
+        with pytest.raises(RuntimeError, match="Session is closed"):
+            await client.request("GET", "/derivatives/api/v3/tickers", auth=False)
 
     asyncio.run(run())
 
@@ -462,7 +466,8 @@ def test_close_raises_callback_error(
         with pytest.raises(ValueError, match="Callback failed"):
             await closing
         starting.cancel()
-        await client.close()  # the failed one left the session open
+        with pytest.raises(RuntimeError, match="Session is closed"):
+            await client.request("GET", "/derivatives/api/v3/tickers", auth=False)
 
     asyncio.run(run())
 
@@ -470,28 +475,58 @@ def test_close_raises_callback_error(
 @pytest.mark.unit
 @pytest.mark.futures
 @pytest.mark.futures_websocket
-def test_close_from_connector_task_raises(
+def test_close_from_reconnect_error_callback(
     silent_server: SilentServer,
     mocker: MockerFixture,
 ) -> None:
     """
-    Checks that closing from the callback that reports that the connector gave up
-    raises instead of waiting for itself.
+    Checks that ``close`` returns in the callback that reports that the connector
+    gave up.
     """
     mocker.patch.object(ConnectFuturesWebsocket, "MAX_RECONNECT_NUM", 1)
 
     async def run() -> None:
-        reported = asyncio.Event()
+        returned = asyncio.Event()
 
         async def on_message(message: dict) -> None:  # noqa: ARG001
-            with pytest.raises(RuntimeError, match="cannot await on itself"):
-                await client.close()
-            reported.set()
+            await client.close()
+            returned.set()
 
         client = FuturesWSClient(url=silent_server.address, callback=on_message)
         starting = asyncio.create_task(client.start())
-        await asyncio.wait_for(reported.wait(), 5)
+        await asyncio.wait_for(returned.wait(), 5)
+        await async_sleep(1)
+        assert asyncio.all_tasks() == {asyncio.current_task(), starting}
+        assert client.exception_occur
         starting.cancel()
-        await client.close()  # the failed one left the session open
+
+    asyncio.run(run())
+
+
+@pytest.mark.integration
+@pytest.mark.futures
+@pytest.mark.futures_websocket
+def test_close_while_resubscribe_awaits_challenge() -> None:
+    """
+    Checks that ``close`` returns while the recovery of a private subscription
+    waits for the login challenge.
+    """
+
+    async def run() -> None:
+        received, release = asyncio.Event(), asyncio.Event()
+
+        async def on_message(message: dict) -> None:  # noqa: ARG001
+            received.set()
+            await release.wait()  # keeps the challenge unread
+
+        client = FuturesWSClient(key="key", secret=TEST_SECRET, callback=on_message)
+        client._conn.subscriptions.append({"event": "subscribe", "feed": "fills"})
+        await client.start()
+        await asyncio.wait_for(received.wait(), 5)
+        closing = asyncio.create_task(client.close())
+        await async_sleep(0)  # ``close`` is waiting for the connector
+        release.set()
+        await asyncio.wait_for(closing, 15)
+        assert asyncio.all_tasks() == {asyncio.current_task()}
 
     asyncio.run(run())
