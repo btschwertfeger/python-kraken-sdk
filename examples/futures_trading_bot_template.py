@@ -98,6 +98,14 @@ class TradingBot(WSClient):
         # … more can be found in the documentation
         #        (https://python-kraken-sdk.readthedocs.io/en/stable/).
 
+    async def on_error(self: TradingBot, error: Exception, message: dict) -> None:
+        """Receives the errors raised by on_message, the client stays connected"""
+        LOG.error(
+            "Failed to handle a %s message",
+            message.get("channel"),
+            exc_info=error,
+        )
+
     # Add more functions to customize the trading strategy …
 
     def save_exit(self: TradingBot, reason: str = "") -> None:
