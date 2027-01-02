@@ -38,11 +38,12 @@ class FuturesWSClient(FuturesAsyncClient):
     """
     .. deprecated::
         This class uses Kraken's Derivatives WebSocket, which Kraken deprecated
-        on 12 November 2026 and shuts down on 1 March 2027. Its replacement is
-        the Unified WebSocket, see Kraken's `migration guide
-        <https://docs.kraken.com/exchange/guides/futures/websockets>`_. This SDK
-        does not support it yet, follow `issue #483
-        <https://github.com/btschwertfeger/python-kraken-sdk/issues/483>`_.
+        on 12 November 2026 and shuts down on 1 March 2027. Use
+        :class:`kraken.websocket.WSClient` with Spot API keys instead, and see Kraken's `migration
+        guide <https://docs.kraken.com/exchange/guides/futures/websockets>`_.
+        The Unified WebSocket lacks some data of this client, for example the
+        ``notifications_auth`` feed and some ``ticker`` and ``trade`` fields. Kraken
+        may also reject ``ledgers``, the counterpart of ``account_log``.
 
     Class to access public and (optional) private/authenticated websocket
     connection.
@@ -131,10 +132,8 @@ class FuturesWSClient(FuturesAsyncClient):
 
     @deprecated(
         "'FuturesWSClient' uses Kraken's Derivatives WebSocket, which Kraken shuts"
-        " down on 1 March 2027. Its replacement is the Unified WebSocket, see"
-        " https://docs.kraken.com/exchange/guides/futures/websockets. This SDK does"
-        " not support it yet, follow"
-        " https://github.com/btschwertfeger/python-kraken-sdk/issues/483.",
+        " down on 1 March 2027. Use 'kraken.websocket.WSClient' with Spot API keys instead, see"
+        " https://docs.kraken.com/exchange/guides/futures/websockets.",
     )
     def __init__(  # nosec: B107
         self: FuturesWSClient,

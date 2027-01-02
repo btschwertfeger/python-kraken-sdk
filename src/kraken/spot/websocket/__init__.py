@@ -56,6 +56,10 @@ class SpotWSClientBase(SpotAsyncClient):
     AUTH_WS_URL: str = "wss://ws-auth.kraken.com"
     # Changing this can cause errors, as this class is designed for v2.
     API_V: str = "/v2"
+    # Seams for subclasses whose endpoints differ by path and connection handling.
+    PUBLIC_PATH: str = ""
+    AUTH_PATH: str = ""
+    CONNECTOR: type[ConnectSpotWebsocket] = ConnectSpotWebsocket
 
     def __init__(  # nosec: B107
         self: SpotWSClientBase,
@@ -93,11 +97,11 @@ class SpotWSClientBase(SpotAsyncClient):
         """Set up functions and attributes based on the API version."""
 
         # pylint: disable=invalid-name
-        self.WS_URL += self.API_V
-        self.AUTH_WS_URL += self.API_V
+        self.WS_URL += self.API_V + self.PUBLIC_PATH
+        self.AUTH_WS_URL += self.API_V + self.AUTH_PATH
 
         self._pub_conn = (
-            ConnectSpotWebsocket(
+            self.CONNECTOR(
                 client=self,
                 endpoint=self.WS_URL,
                 is_auth=False,
@@ -108,7 +112,7 @@ class SpotWSClientBase(SpotAsyncClient):
         )
 
         self._priv_conn = (
-            ConnectSpotWebsocket(
+            self.CONNECTOR(
                 client=self,
                 endpoint=self.AUTH_WS_URL,
                 is_auth=True,

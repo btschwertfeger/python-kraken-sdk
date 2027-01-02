@@ -12,8 +12,12 @@
 Module that provides a template to build a Futures trading algorithm using the
 python-kraken-sdk.
 
-It is built on the deprecated ``FuturesWSClient``: Kraken shuts down the
-Derivatives WebSocket on 1 March 2027.
+Kraken requires two key pairs here: its Unified WebSocket authenticates with
+Spot API keys, also for Derivatives, and its Futures REST API with Futures API
+keys.
+
+At this point, the Unified WebSocket works for Derivatives, not yet for Spot.
+https://docs.kraken.com/exchange/api-reference/unified-websocket
 """
 
 from __future__ import annotations
@@ -27,8 +31,15 @@ import traceback
 import requests
 import urllib3
 
-from kraken.exceptions import KrakenAuthenticationError
-from kraken.futures import FuturesWSClient, User
+from kraken.exceptions import (
+    KrakenAuthenticationError,
+    KrakenInvalidAPIKeyError,
+    KrakenInvalidSignatureError,
+    KrakenPermissionDeniedError,
+)
+from kraken.futures import FuturesAsyncClient, User
+from kraken.spot import SpotClient
+from kraken.websocket import WSClient
 
 logging.basicConfig(
     format="%(asctime)s %(module)s,line: %(lineno)d %(levelname)8s | %(message)s",
@@ -40,7 +51,7 @@ logging.getLogger("urllib3").setLevel(logging.WARNING)
 LOG: logging.Logger = logging.getLogger(__name__)
 
 
-class TradingBot(FuturesWSClient):
+class TradingBot(WSClient):
     """
     Class that implements the trading strategy
 
@@ -54,23 +65,31 @@ class TradingBot(FuturesWSClient):
         configuration like: {
             'key' 'kraken-futures-key',
             'secret': 'kraken-secret-key',
+            'spot_key': 'kraken-spot-key',
+            'spot_secret': 'kraken-spot-secret-key',
             'products': ['PF_XBTUSD']
         }
     """
 
     def __init__(self: TradingBot, config: dict) -> None:
-        super().__init__(  # initialize the KrakenFuturesWSClient
-            key=config["key"],
-            secret=config["secret"],
+        super().__init__(  # initialize the WSClient
+            key=config["spot_key"],
+            secret=config["spot_secret"],
         )
+        self.futures = FuturesAsyncClient(key=config["key"], secret=config["secret"])
+
+    async def close(self: TradingBot) -> None:
+        """Closes the websocket connections and the Futures REST session"""
+        await self.futures.close()
+        await super().close()
 
     async def on_message(self: TradingBot, message: list | dict) -> None:
         """Receives all messages that came form the websocket feed(s)"""
         LOG.info(message)
 
         # == apply your trading strategy here ==
-        # Hint: You can execute requests using the `request` function directly:
-        # print(await self.request(
+        # Hint: You can execute Futures requests using `self.futures.request`:
+        # print(await self.futures.request(
         #     "GET", "/api/charts/v1/spot/PF_XBTUSD/1d",
         # ))
 
@@ -78,6 +97,14 @@ class TradingBot(FuturesWSClient):
         # `self.unsubscribe(...)`
         # … more can be found in the documentation
         #        (https://python-kraken-sdk.readthedocs.io/en/stable/).
+
+    async def on_error(self: TradingBot, error: Exception, message: dict) -> None:
+        """Receives the errors raised by on_message, the client stays connected"""
+        LOG.error(
+            "Failed to handle a %s message",
+            message.get("channel"),
+            exc_info=error,
+        )
 
     # Add more functions to customize the trading strategy …
 
@@ -103,6 +130,8 @@ class ManagedBot:
         bot configuration like: {
             'key' 'kraken-futures-key',
             'secret': 'kraken-secret-key',
+            'spot_key': 'kraken-spot-key',
+            'spot_secret': 'kraken-spot-secret-key',
             'products': ['PF_XBTUSD']
         }
     """
@@ -129,7 +158,7 @@ class ManagedBot:
         desired websocket feeds. Run the loop while no exception occur.
 
         The variable `exception_occur` which is an attribute of the
-        KrakenFuturesWSClient can be set individually but is also being set to
+        WSClient can be set individually but is also being set to
         `True` if the websocket connection has some fatal error. This is used to
         exit the asyncio loop - but you can also apply your own reconnect rules.
         """
@@ -137,19 +166,27 @@ class ManagedBot:
             self.__trading_strategy = TradingBot(config=self.__config)
             await self.__trading_strategy.start()
 
+            derivatives = {"asset_class": "derivatives"}
+            products = derivatives | {"symbol": self.__config["products"]}
             await self.__trading_strategy.subscribe(
-                feed="ticker",
-                products=self.__config["products"],
+                params=products | {"channel": "ticker"},
             )
             await self.__trading_strategy.subscribe(
-                feed="book",
-                products=self.__config["products"],
+                params=products | {"channel": "book"},
             )
 
-            await self.__trading_strategy.subscribe(feed="fills")
-            await self.__trading_strategy.subscribe(feed="open_positions")
-            await self.__trading_strategy.subscribe(feed="open_orders")
-            await self.__trading_strategy.subscribe(feed="balances")
+            # Open orders and fills
+            await self.__trading_strategy.subscribe(
+                params=derivatives | {"channel": "executions", "snap_trades": True},
+            )
+            await self.__trading_strategy.subscribe(
+                params=derivatives | {"channel": "positions", "with_margin": True},
+            )
+            await self.__trading_strategy.subscribe(
+                params=derivatives | {"channel": "margin"},
+            )
+            # The account-wide "balances" channel rejects "asset_class".
+            await self.__trading_strategy.subscribe(params={"channel": "balances"})
 
             while not self.__trading_strategy.exception_occur:
                 # Check if the algorithm feels good
@@ -168,6 +205,10 @@ class ManagedBot:
         """Checks the user credentials and the connection to Kraken"""
         try:
             User(self.__config["key"], self.__config["secret"]).get_wallets()
+            SpotClient(self.__config["spot_key"], self.__config["spot_secret"]).request(
+                "POST",
+                "/0/private/GetWebSocketsToken",
+            )
             LOG.info("Client credentials are valid.")
             return True
         except urllib3.exceptions.MaxRetryError:
@@ -176,7 +217,12 @@ class ManagedBot:
         except requests.exceptions.ConnectionError:
             LOG.error("ConnectionError, Kraken not available.")
             return False
-        except KrakenAuthenticationError:
+        except (
+            KrakenAuthenticationError,
+            KrakenInvalidAPIKeyError,
+            KrakenInvalidSignatureError,
+            KrakenPermissionDeniedError,
+        ):
             LOG.error("Invalid credentials!")
             return False
 
@@ -196,6 +242,8 @@ def main() -> None:
         config={
             "key": os.getenv("FUTURES_API_KEY"),
             "secret": os.getenv("FUTURES_SECRET_KEY"),
+            "spot_key": os.getenv("SPOT_API_KEY"),
+            "spot_secret": os.getenv("SPOT_SECRET_KEY"),
             "products": ["PF_XBTUSD", "PF_SOLUSD"],
         },
     )

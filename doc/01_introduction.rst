@@ -41,7 +41,7 @@ and documented.
   accessed, provided that either the base class or one of the clients has been
   initialized with valid credentials.
 - For Futures there is the websocket client
-  :class:`kraken.futures.FuturesWSClient` and for Spot and xStocks
+  :class:`kraken.websocket.WSClient` and for Spot and xStocks
   :class:`kraken.spot.SpotWSClient`.
 
 
@@ -74,7 +74,7 @@ Available Clients:
 - Spot Websocket Client (Websocket API v2)
 - Spot Orderbook Client (Websocket API v2)
 - Futures REST Clients
-- Futures Websocket Client
+- Websocket Client for Kraken's Unified WebSocket
 
 Projects using this SDK:
 

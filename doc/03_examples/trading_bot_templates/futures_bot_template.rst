@@ -20,4 +20,4 @@ subscribed websocket feeds via the ``on_message`` function.
 .. literalinclude:: ../../../examples/futures_trading_bot_template.py
    :language: python
    :linenos:
-   :caption: Template to build a trading bot using the Kraken Futures Websocket API
+   :caption: Template to build a Futures trading bot using Kraken's Unified WebSocket
