@@ -96,6 +96,9 @@ intentionally mirror Kraken's API docs rather than PEP8 (see the
   client holds up to two connections (public + private); `no_public=True`
   disables the public one. Subclass and override `on_message`.
 - Futures: `FuturesWSClient` (`futures/ws_client.py`, `futures/websocket/`).
+- Unified WebSocket: `kraken.websocket.WSClient` (`websocket/ws_client.py`)
+  builds on `SpotWSClient`. Public confirmations omit `asset_class`, so it matches
+  them to the sent requests by `req_id` and tracks the requested `params`.
 - `SpotOrderBookClient` (`spot/orderbook.py`) builds on `SpotWSClient`,
   maintaining a local order book with crc32 checksum validation.
 
@@ -120,6 +123,8 @@ wrapped in a per-client lock. Tests are in `tests/mcp/` (`mcp` marker).
 
 - Type hints on all signatures; ruff + mypy run in `strict` mode (config in
   `pyproject.toml`). `line-length = 130`.
+- Type checking must not add runtime code. Don't use `typing.cast` or other
+  calls that only satisfy mypy; annotate the variable or attribute instead.
 - Public interfaces get sphinx-style docstrings; skip them on internal helpers.
 - When fixing a domain-client wrapper or adding a websocket feature, add or
   update the matching test under `tests/` (mirroring `src/` layout) with the
