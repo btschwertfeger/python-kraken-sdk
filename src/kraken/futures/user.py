@@ -540,7 +540,7 @@ class User(FuturesClient):
                                     'quantity': '1234.56789',
                                     'reduceOnly': false,
                                     'timestamp': 1605126171852,
-                                    'tradeable': 'pi_xbtusd',
+                                    'tradeable': 'pf_xbtusd',
                                     'uid': 'f7d5571c-6d10-4cf1-944a-048d25682ed0'
                                 },
                                 'makerOrderData': {
@@ -558,7 +558,7 @@ class User(FuturesClient):
                                     'quantity': '0.156789',
                                     'reduceOnly': false,
                                     'timestamp': 1605126171852,
-                                    'tradeable': 'pi_xbtusd',
+                                    'tradeable': 'pf_xbtusd',
                                     'uid': 'f7d5571c-6d10-4cf1-944a-048d25682ed0'
                                 },
                                 'price': '2701.8163',
@@ -573,7 +573,7 @@ class User(FuturesClient):
                                     'quantity': '0.156121',
                                     'reduceOnly': false,
                                     'timestamp': 1605126171852,
-                                    'tradeable': 'pi_xbtusd',
+                                    'tradeable': 'pf_xbtusd',
                                     'uid': 'f7d5571c-6d10-4cf1-944a-048d25682ed0'
                                 },
                                 'takerOrderData': {
@@ -660,7 +660,7 @@ class User(FuturesClient):
                                 'quantity': '13.12',
                                 'reduceOnly': false,
                                 'timestamp': 1605126171852,
-                                'tradeable': 'pi_xbtusd',
+                                'tradeable': 'pf_xbtusd',
                                 'uid': 'f7d5571c-6d10-4cf1-944a-048d25682ed0'
                             },
                             'reason': 'string',
@@ -746,7 +746,7 @@ class User(FuturesClient):
                                 "quantity": "1.0",
                                 "reduceOnly": false,
                                 "timestamp": 1605126171852,
-                                "tradeable": "pi_xbtusd",
+                                "tradeable": "pf_xbtusd",
                                 "triggerOptions": {
                                     "trailingStopOptions": {
                                         "maxDeviation": "0.1",
@@ -806,7 +806,7 @@ class User(FuturesClient):
                 'openPositions': [
                     {
                         'side': 'short',
-                        'symbol': 'pi_xbtusd',
+                        'symbol': 'pf_xbtusd',
                         'price': 27523.749993345933,
                         'fillTime': '2023-04-05T12:31:21.410Z',
                         'size': 8000,
@@ -850,7 +850,7 @@ class User(FuturesClient):
                 'result': 'success',
                 'openOrders': [{
                     'order_id': '2ce038ae-c144-4de7-a0f1-82f7f4fca864',
-                    'symbol': 'pi_ethusd',
+                    'symbol': 'pf_ethusd',
                     'side': 'buy',
                     'orderType': 'lmt',
                     'limitPrice': 1200,
@@ -862,7 +862,7 @@ class User(FuturesClient):
                     'lastUpdateTime': '2023-04-07T15:18:04.699Z'
                 }, {
                     'order_id': 'c8135f52-2a86-4e26-b629-43cc37da9dbf',
-                    'symbol': 'pi_ethusd',
+                    'symbol': 'pf_ethusd',
                     'side': 'buy',
                     'orderType': 'take_profit',
                     'limitPrice': 1860,
@@ -876,7 +876,7 @@ class User(FuturesClient):
                     'lastUpdateTime': '2023-04-07T15:14:25.995Z'
                 }, {
                     'order_id': 'e58ed100-1fb8-4e6c-a5ea-1cf85b0f0654',
-                    'symbol': 'pi_ethusd',
+                    'symbol': 'pf_ethusd',
                     'side': 'buy',
                     'orderType': 'take_profit',
                     'limitPrice': 1860,

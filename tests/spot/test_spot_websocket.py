@@ -25,6 +25,7 @@ import logging
 import re
 from asyncio import run as asyncio_run
 from asyncio import sleep as async_sleep
+from asyncio import wait_for as asyncio_wait_for
 from copy import deepcopy
 from typing import TYPE_CHECKING
 from unittest import mock
@@ -40,7 +41,7 @@ from kraken.exceptions import KrakenAuthenticationError
 from kraken.spot import SpotWSClient
 from kraken.spot.websocket.connectors import ConnectSpotWebsocket
 
-from .helper import SpotWebsocketClientTestWrapper
+from .helper import SpotWebsocketClientRaisingOnce, SpotWebsocketClientTestWrapper
 from .test_spot_base_api_unit import TEST_SECRET
 
 
@@ -520,6 +521,36 @@ class TestSpotWebSocket:
             caplog.text,
         )
         assert '"success": false' not in caplog.text
+
+
+@pytest.mark.integration
+@pytest.mark.spot
+@pytest.mark.spot_websocket
+def test_on_message_error_reaches_on_error(caplog: pytest.LogCaptureFixture) -> None:
+    """
+    Checks that an error of ``on_message`` reaches ``on_error``, that the same
+    connection keeps delivering and that the default logs no message content.
+    """
+    caplog.set_level(logging.WARNING)
+
+    async def run() -> None:
+        async with SpotWebsocketClientRaisingOnce() as client:
+            await client.subscribe(
+                params={
+                    "channel": "ticker",
+                    "symbol": ["BTC/USD"],
+                    "event_trigger": "bbo",
+                },
+            )
+            await asyncio_wait_for(client.delivered_after_error.wait(), 30)
+
+        assert client.errors == [client.failure]
+        assert len(client.connection_ids) == 1
+
+    asyncio_run(run())
+    assert "Traceback (most recent call last)" in caplog.text
+    assert "ValueError: Callback failed" in caplog.text
+    assert "BTC/USD" not in caplog.text
 
 
 @pytest.mark.integration

@@ -25,7 +25,11 @@ import pytest
 
 from kraken.spot import SpotOrderBookClient
 
-from .helper import FIXTURE_DIR, SpotOrderBookClientWrapper
+from .helper import (
+    FIXTURE_DIR,
+    SpotOrderBookClientRaisingWhenInvalid,
+    SpotOrderBookClientWrapper,
+)
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -129,6 +133,20 @@ class TestSpotOrderBook:
             assert not client.get(pair=self.TEST_PAIR_BTCUSD)["valid"]
 
         asyncio.run(assign())
+
+    @pytest.mark.integration
+    def test_resubscribes_if_on_book_update_raises(self: Self) -> None:
+        """
+        Checks that an invalid book is resubscribed although ``on_book_update``
+        raises.
+        """
+
+        async def run() -> None:
+            async with SpotOrderBookClientRaisingWhenInvalid() as client:
+                await client.add_book(pairs=[self.TEST_PAIR_BTCUSD])
+                await asyncio.wait_for(client.resubscribed.wait(), 45)
+
+        asyncio.run(run())
 
     @pytest.mark.integration
     def test_add_book(self: Self, caplog: pytest.LogCaptureFixture) -> None:

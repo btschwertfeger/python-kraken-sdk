@@ -52,9 +52,7 @@ def market_examples() -> None:
         ),
     )
     print(market.get_fee_schedules())
-    print(
-        market.get_orderbook(symbol="fi_xbtusd_180615"),
-    )  # might need adjustment of the symbol
+    print(market.get_orderbook(symbol="PF_XBTUSD"))
     print(market.get_tickers())
     print(market.get_instruments())
     print(market.get_instruments_status())

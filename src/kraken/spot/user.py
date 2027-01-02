@@ -656,7 +656,6 @@ class User(SpotClient):
                 'trades': {
                     'TPLJ5E-NONOU-5LH7JL': {
                         'ordertxid': 'OBGFYP-XVQNL-P4GMWF',
-                        'postxid': 'TKH2SE-M7IF5-CFI7LT',
                         'pair': 'XETHZUSD',
                         'time': 1680777419.8115635,
                         'type': 'buy',
@@ -739,7 +738,6 @@ class User(SpotClient):
             {
                 'TNGMNU-XQSRA-LKCWOK': {
                     'ordertxid': 'OHAJCS-ON45W-UIXHT7',
-                    'postxid': 'TKH2SE-M7IF5-CFI7LT',
                     'pair': 'XETHZUSD',
                     'time': 1680606470.360982,
                     'type': 'sell',

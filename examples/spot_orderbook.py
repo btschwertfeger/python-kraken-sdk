@@ -83,6 +83,10 @@ class Orderbook(SpotOrderBookClient):
         :type message: list
         """
         book: dict[str, Any] = self.get(pair=pair)
+        if not book["valid"]:
+            # The checksum does not match. Skip this book, the client
+            # resubscribes to the feed on its own.
+            return
         bid: list[tuple[str, str]] = list(book["bid"].items())
         ask: list[tuple[str, str]] = list(book["ask"].items())
 
@@ -91,11 +95,6 @@ class Orderbook(SpotOrderBookClient):
             print(
                 f"{bid[level][0]} ({bid[level][1][0]}) \t {ask[level][0]} ({ask[level][1][0]})",
             )
-
-        assert book["valid"]  # ensure that the checksum is valid
-        # … the client will automatically resubscribe to a book feed if the
-        #   checksum is not valid. The user must not do anything for that, but
-        #   will get informed.
 
 
 async def main() -> None:

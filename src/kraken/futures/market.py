@@ -360,11 +360,7 @@ class Market(FuturesClient):
             >>> market = Market(key="api-key", secret="secret-key")
             >>> market.get_fee_schedules_vol()
             {
-                'volumesByFeeSchedule': {
-                    'ffb5403d-e82e-4ef0-8792-86a0471f526a': 0,
-                    '5b755fea-c5b0-4307-a66e-b392cd5bd931': 0,
-                    'eef90775-995b-4596-9257-0917f6134766': 0
-                }
+                'volumesByFeeSchedule': {}  # always empty
             }
 
         """
@@ -504,63 +500,37 @@ class Market(FuturesClient):
             >>> from kraken.futures import Market
             >>> Market().get_instruments()
             {
-              'instruments': [{
-                    'symbol': 'pi_xbtusd',
-                    'type': 'futures_inverse',
-                    'underlying': 'rr_xbtusd',
-                    'tickSize': 0.5,
+                'instruments': [{
+                    'symbol': 'PF_XBTUSD',
+                    'type': 'flexible_futures',
+                    'tickSize': 1,
                     'contractSize': 1,
                     'tradeable': True,
-                    'impactMidSize': 1000.0,
-                    'maxPositionSize': 75000000.0,
-                    'openingDate': '2018-08-31T00:00:00.000Z',
+                    'impactMidSize': 0.17,
+                    'maxPositionSize': 1600.0,
+                    'openingDate': '2022-03-22T13:15:36Z',
                     'marginLevels': [{
-                            'contracts': 0,
-                            'initialMargin': 0.02,
-                            'maintenanceMargin': 0.01
-                        }, {
-                            'contracts': 500000,
-                            'initialMargin': 0.04,
-                            'maintenanceMargin': 0.02
-                        }, {
-                            'contracts': 1000000,
-                            'initialMargin': 0.06,
-                            'maintenanceMargin': 0.03
-                        }, {
-                            'contracts': 3000000,
-                            'initialMargin': 0.1,
-                            'maintenanceMargin': 0.05
-                        }, {
-                            'contracts': 6000000,
-                            'initialMargin': 0.15,
-                            'maintenanceMargin': 0.075
-                        }, {
-                            'contracts': 12000000,
-                            'initialMargin': 0.25,
-                            'maintenanceMargin': 0.125
-                        }, {
-                            'contracts': 20000000,
-                            'initialMargin': 0.3,
-                            'maintenanceMargin': 0.15
-                        }, {
-                            'contracts': 50000000,
-                            'initialMargin': 0.4,
-                            'maintenanceMargin': 0.2
-                        }
-                    ],
-                    'fundingRateCoefficient': 24,
-                    'maxRelativeFundingRate': 0.0025,
-                    'isin': 'GB00J62YGL67',
-                    'contractValueTradePrecision': 0,
+                        'numNonContractUnits': 0.0,
+                        'initialMargin': 0.01,
+                        'maintenanceMargin': 0.005
+                    }, {
+                        'numNonContractUnits': 1000000.0,
+                        'initialMargin': 0.02,
+                        'maintenanceMargin': 0.01
+                    }, ...],
+                    'fundingRateCoefficient': 8,
+                    'maxRelativeFundingRate': 0.005,
+                    'isin': 'GB00BQ84JX13',
+                    'contractValueTradePrecision': 4,
                     'postOnly': False,
-                    'feeScheduleUid': 'eef90775-995b-4596-9257-0917f6134766',
                     'retailMarginLevels': [{
-                        'contracts': 0,
-                        'initialMargin': 0.5,
-                        'maintenanceMargin': 0.25
-                    }],
-                    'category': '', 'tags': []
-                }
+                        'numNonContractUnits': 0.0,
+                        'initialMargin': 0.01,
+                        'maintenanceMargin': 0.005
+                    }, ...],
+                    'category': 'Layer 1',
+                    'tags': []
+                }, ...]
             }
 
         """
