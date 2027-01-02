@@ -77,7 +77,6 @@ class SpotWebsocketClientErrorRecorder(SpotWSClient):
     ) -> None:
         super().__init__(**kwargs)
         self.errors: list[tuple[Exception, dict]] = []
-        self.error_reported: asyncio.Event = asyncio.Event()
 
     async def on_error(
         self: SpotWebsocketClientErrorRecorder,
@@ -85,7 +84,6 @@ class SpotWebsocketClientErrorRecorder(SpotWSClient):
         message: dict,
     ) -> None:
         self.errors.append((error, message))
-        self.error_reported.set()
         await super().on_error(error, message)
 
 

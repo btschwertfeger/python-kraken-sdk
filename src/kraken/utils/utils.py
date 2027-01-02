@@ -10,7 +10,11 @@
 
 from __future__ import annotations
 
+from contextvars import ContextVar
 from enum import Enum, auto
+
+# The websocket client whose connection task runs the current code
+CONNECTION_OF: ContextVar[object | None] = ContextVar("connection_of", default=None)
 
 
 class WSState(Enum):

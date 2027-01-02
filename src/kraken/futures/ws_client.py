@@ -10,11 +10,12 @@
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import hashlib
 import hmac
 import logging
-from asyncio import sleep as async_sleep
+from contextvars import Context
 from copy import deepcopy
 from typing import TYPE_CHECKING, Self
 
@@ -23,6 +24,7 @@ from typing_extensions import deprecated
 from kraken.base_api import FuturesAsyncClient
 from kraken.exceptions import KrakenAuthenticationError
 from kraken.futures.websocket import ConnectFuturesWebsocket
+from kraken.utils.utils import CONNECTION_OF
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -151,6 +153,7 @@ class FuturesWSClient(FuturesAsyncClient):
             endpoint=(url or (self.DEMO_ENV_URL if sandbox else self.PROD_ENV_URL)),
             callback=self.on_message,
         )
+        self._closing: asyncio.Task | None = None
 
     @property
     def exception_occur(self: FuturesWSClient) -> bool:
@@ -171,17 +174,29 @@ class FuturesWSClient(FuturesAsyncClient):
         while timeout < 10:
             if self._conn.socket is not None:
                 break
-            await async_sleep(0.2)
+            await asyncio.sleep(0.2)
             timeout += 0.2
         else:
             await self._conn.cancel()
             raise TimeoutError("Could not connect to the Kraken API!")
 
     async def close(self: FuturesWSClient) -> None:
-        """Method to stop the websocket connection."""
-        if self._conn:
+        """
+        Method to stop the websocket connection.
+
+        Called from within a callback such as :func:`on_message`, it returns
+        before the connection is closed. The client closes it once the callback
+        has finished.
+        """
+        self._conn.keep_alive = False
+        if CONNECTION_OF.get() is self:
+            # Waiting here would wait for the callback that is calling.
+            self._closing = asyncio.create_task(self.close(), context=Context())
+            return
+        try:
             await self._conn.stop()
-        await super().close()
+        finally:
+            await super().close()
 
     @deprecated(
         "The 'stop' function is deprecated and will be replaced by"
@@ -189,9 +204,7 @@ class FuturesWSClient(FuturesAsyncClient):
     )
     async def stop(self: FuturesWSClient) -> None:
         """Method to stop the websocket connection."""
-        if self._conn:
-            await self._conn.stop()
-        await super().close()
+        await self.close()
 
     @property
     def key(self: FuturesWSClient) -> str:

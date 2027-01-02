@@ -12,15 +12,16 @@ Module that provides the base class for the Kraken Websocket clients v2.
 
 from __future__ import annotations
 
+import asyncio
 import logging
-from asyncio import sleep as async_sleep
+from contextvars import Context
 from typing import TYPE_CHECKING, Any, Self
 
 from typing_extensions import deprecated
 
 from kraken.spot import SpotAsyncClient
 from kraken.spot.websocket.connectors import ConnectSpotWebsocket
-from kraken.utils.utils import WSState
+from kraken.utils.utils import CONNECTION_OF, WSState
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -80,6 +81,7 @@ class SpotWSClientBase(SpotAsyncClient):
         self._pub_conn: ConnectSpotWebsocket | None = None
         self._priv_conn: ConnectSpotWebsocket | None = None
         self.__prepare_connect(no_public=no_public)
+        self._closing: asyncio.Task | None = None
 
     @property
     def exception_occur(self: SpotWSClientBase) -> bool:
@@ -158,7 +160,7 @@ class SpotWSClientBase(SpotAsyncClient):
 
             if not public_conntection_waiting and not private_connection_waiting:
                 break
-            await async_sleep(0.2)
+            await asyncio.sleep(0.2)
             timeout += 0.2
         else:
             for connection in filter(None, (self._pub_conn, self._priv_conn)):
@@ -168,13 +170,26 @@ class SpotWSClientBase(SpotAsyncClient):
         self.state = WSState.CONNECTED
 
     async def close(self: SpotWSClientBase) -> None:
-        """Method to close the websocket connection."""
+        """
+        Method to close the websocket connection.
+
+        Called from within a callback such as :func:`on_message`, it returns
+        before the connection is closed. The client closes it once the callback
+        has finished.
+        """
+        connections = list(filter(None, (self._pub_conn, self._priv_conn)))
+        for connection in connections:
+            connection.keep_alive = False  # all, before waiting for any
+        if CONNECTION_OF.get() is self:
+            # Waiting here would wait for the callback that is calling.
+            self._closing = asyncio.create_task(self.close(), context=Context())
+            return
         self.state = WSState.CANCELLING
-        if self._pub_conn:
-            await self._pub_conn.stop()
-        if self._priv_conn:
-            await self._priv_conn.stop()
-        await super().close()
+        try:
+            for connection in connections:
+                await connection.stop()
+        finally:
+            await super().close()
         self.state = WSState.CLOSED
 
     @deprecated(
@@ -183,13 +198,7 @@ class SpotWSClientBase(SpotAsyncClient):
     )
     async def stop(self: SpotWSClientBase) -> None:
         """Method to stop the websocket connection."""
-        self.state = WSState.CANCELLING
-        if self._pub_conn:
-            await self._pub_conn.stop()
-        if self._priv_conn:
-            await self._priv_conn.stop()
-        await super().close()
-        self.state = WSState.CLOSED
+        await self.close()
 
     async def on_message(
         self: SpotWSClientBase,
