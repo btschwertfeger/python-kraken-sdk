@@ -316,7 +316,7 @@ class TestSpotHeaderNonceAPI:
         try:
             signed_request("GET", "/affiliate/v1/payout-history")
         except KrakenReferrerNotWhitelistedError:
-            pass
+            pass  # expected with a permitted key of an account that is no affiliate
         except Exception as exc:
             # This type must not end up in the generic exception
             if not str(exc).startswith("403 - ") or "ReferrerNotWhitelisted" in str(
