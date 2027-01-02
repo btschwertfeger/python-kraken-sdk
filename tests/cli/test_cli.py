@@ -329,6 +329,19 @@ def test_get_uri_path(url: str, expected: str) -> None:
             "Missing credentials",
             id="futures_missing_credentials",
         ),
+        *(
+            pytest.param(
+                ["spot", uri],
+                1,
+                "Missing credentials",
+                id=f"spot{uri.replace('/', '_')}_missing_credentials",
+            )
+            for uri in (
+                "/affiliate/v1/payout-history",
+                "/funding/v1/networks",
+                "/transfer/v1/account-transfers",
+            )
+        ),
     ],
 )
 def test_cli_errors_before_request(
