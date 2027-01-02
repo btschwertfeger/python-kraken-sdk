@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from asyncio import sleep as async_sleep
 from contextvars import Context
 from typing import TYPE_CHECKING, Any, Self
 
@@ -161,7 +160,7 @@ class SpotWSClientBase(SpotAsyncClient):
 
             if not public_conntection_waiting and not private_connection_waiting:
                 break
-            await async_sleep(0.2)
+            await asyncio.sleep(0.2)
             timeout += 0.2
         else:
             for connection in filter(None, (self._pub_conn, self._priv_conn)):

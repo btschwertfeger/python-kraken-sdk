@@ -15,7 +15,6 @@ import base64
 import hashlib
 import hmac
 import logging
-from asyncio import sleep as async_sleep
 from contextvars import Context
 from copy import deepcopy
 from typing import TYPE_CHECKING, Self
@@ -175,7 +174,7 @@ class FuturesWSClient(FuturesAsyncClient):
         while timeout < 10:
             if self._conn.socket is not None:
                 break
-            await async_sleep(0.2)
+            await asyncio.sleep(0.2)
             timeout += 0.2
         else:
             await self._conn.cancel()
